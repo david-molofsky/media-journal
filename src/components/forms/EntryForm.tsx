@@ -1371,7 +1371,7 @@ export function EntryForm({
 
         {/* Dates — completedDate only shown for completed; startedDate
             shown for completed and in_progress; hidden for wishlist */}
-        {status !== 'wishlist' && (
+        {status !== 'wishlist' && !isComicEvent && (
           <Stack spacing={2}>
             <Typography variant="subtitle2" color="text.secondary">
               Dates
@@ -1431,7 +1431,7 @@ export function EntryForm({
           </Stack>
         )}
 
-        {(!status || status === 'completed') && (
+        {(!status || status === 'completed') && !isComicEvent && (
           <>
             <Divider />
 
