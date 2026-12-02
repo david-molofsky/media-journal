@@ -914,7 +914,7 @@ export function EntryForm({
               cover image (David's instruction, Aug 2026) rather than
               at the bottom of the form, since fetching is what fills
               the cover image shown right below it. */}
-          {mediaType.id === 'comic' && (
+          {mediaType.id === 'comic' && !isComicEvent && (
             <Box>
               <Button
                 size="small"
@@ -1181,6 +1181,15 @@ export function EntryForm({
                       if (!value) return;
                       field.onChange(value);
                       setValue('metadata.isGraphicNovel' as 'metadata', (value === 'Graphic Novel') as unknown as EntryMetadata, { shouldDirty: true });
+                      if (value === 'Graphic Novel' && typeof issueStart !== 'number') {
+                        // Preserve the existing Graphic Novel behaviour that
+                        // defaults Issue Start to 1 for ComicVine issue lookup.
+                        setValue(
+                          'metadata.issueStart' as 'metadata',
+                          1 as unknown as EntryMetadata,
+                          { shouldDirty: true },
+                        );
+                      }
                       if (value === 'Event') {
                         setValue('status', 'wishlist', { shouldDirty: true });
                         setValue('completedDate', undefined as unknown as string, { shouldDirty: true });
