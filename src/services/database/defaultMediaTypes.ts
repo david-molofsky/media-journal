@@ -222,6 +222,8 @@ export const defaultMediaTypes: MediaType[] = [
       // field loop, but it's still a valid metadata key per
       // comicMetadataSchema in entrySchemas.ts.
       { key: 'publisher', label: 'Publisher', type: 'text', required: false },
+      { key: 'eventStartYear', label: 'Start Year', type: 'number', required: false },
+      { key: 'eventEndYear', label: 'End Year', type: 'number', required: false },
       { key: 'issueTitle', label: 'Issue title', type: 'text', required: false },
       { key: 'coverDate', label: 'Cover date', type: 'text', required: false },
       { key: 'writer', label: 'Writer', type: 'text', required: false },

@@ -25,7 +25,11 @@ import { getEntryImageUrl } from '@/utils/entryImage';
  * David's emphasis on those slots being precisely settable, neutral
  * grey beyond that. */
 const TOP10_BADGE = { bgcolor: '#D4A017', color: '#2A1E00', border: '#D4A017' } as const;
-const RANK_BADGE = { bgcolor: 'action.hover', color: 'text.secondary', border: 'divider' } as const;
+const RANK_BADGE = {
+  bgcolor: 'action.hover',
+  color: 'text.secondary',
+  border: 'divider',
+} as const;
 
 /** 30px circular icon buttons for the merged badge/action row (see
  * chat — replaces the old full-width text button row to shrink card
@@ -66,8 +70,18 @@ interface EntryCardProps {
 }
 
 const STATUS_CONFIG = {
-  in_progress: { label: '▶ In Progress', bgcolor: '#FFF8E1', color: '#F57F17', border: '#FFE082' },
-  wishlist: { label: '★ Wishlist', bgcolor: '#F3E5F5', color: '#7B1FA2', border: '#CE93D8' },
+  in_progress: {
+    label: '▶ In Progress',
+    bgcolor: '#FFF8E1',
+    color: '#F57F17',
+    border: '#FFE082',
+  },
+  wishlist: {
+    label: '★ Wishlist',
+    bgcolor: '#F3E5F5',
+    color: '#7B1FA2',
+    border: '#CE93D8',
+  },
 } as const;
 
 // Same pastel-bg/dark-text/border formula as STATUS_CONFIG above, so the
@@ -124,7 +138,12 @@ function getTitleSuffix(entry: MediaEntry): string | null {
     const parts: string[] = [];
     const volume = entry.metadata.volume;
     if (typeof volume === 'string' && volume.trim()) parts.push(`Vol. ${volume.trim()}`);
-    if (entry.metadata.isGraphicNovel) {
+    if (entry.metadata.comicSubtype === 'Event') {
+      parts.push('Event');
+    } else if (
+      entry.metadata.isGraphicNovel ||
+      entry.metadata.comicSubtype === 'Graphic Novel'
+    ) {
       // Graphic Novel entries never show an issue count, regardless of
       // whatever Issue Start/End happen to hold underneath — see chat,
       // Sept 2026 (EntryForm silently defaults Issue Start to 1 when
@@ -133,7 +152,11 @@ function getTitleSuffix(entry: MediaEntry): string | null {
     } else {
       const issueStart = entry.metadata.issueStart;
       const issueEnd = entry.metadata.issueEnd;
-      if (typeof issueStart === 'number' && typeof issueEnd === 'number' && issueEnd >= issueStart) {
+      if (
+        typeof issueStart === 'number' &&
+        typeof issueEnd === 'number' &&
+        issueEnd >= issueStart
+      ) {
         const count = comicIssueCount(issueStart, issueEnd);
         parts.push(`${count} issue${count === 1 ? '' : 's'}`);
       }
@@ -152,7 +175,6 @@ export function EntryCard({
   onStartTracking,
   onMoveToWishlist,
   reorder,
-
 }: EntryCardProps) {
   const [jumpAnchor, setJumpAnchor] = useState<HTMLElement | null>(null);
   const [jumpValue, setJumpValue] = useState('');
@@ -187,14 +209,17 @@ export function EntryCard({
   const imageUrl = getEntryImageUrl(entry);
   const showImage = Boolean(imageUrl) && imageUrl !== failedImageUrl;
 
-  const statusCfg = entry.status && entry.status !== 'completed' ? STATUS_CONFIG[entry.status] : null;
+  const statusCfg =
+    entry.status && entry.status !== 'completed' ? STATUS_CONFIG[entry.status] : null;
   // Suppressed entirely in reorder mode — David's call: reorder mode is
   // Wishlist-only, where these always render as "Mark finished" /
   // "Start tracking" (Move to wishlist never applies to a wishlist
   // entry), and dropping that row lets more cards fit on screen while
   // actively reordering. The buttons still show normally everywhere
   // else EntryCard is used.
-  const hasActions = Boolean(!reorder && (onMarkFinished ?? onStartTracking ?? onMoveToWishlist));
+  const hasActions = Boolean(
+    !reorder && (onMarkFinished ?? onStartTracking ?? onMoveToWishlist),
+  );
   // Shown next to the status badge only — Wishlist/In Progress cards
   // surface Source here since it's most useful when deciding what to
   // watch/read next or continuing something already started.
@@ -206,13 +231,25 @@ export function EntryCard({
   // there's no separate badge row for Completed, so it rides along
   // the subtitle line rather than adding a new row to every card.
   const completedSource =
-    entry.status === 'completed' && typeof entry.metadata.source === 'string' && entry.metadata.source.trim()
+    entry.status === 'completed' &&
+    typeof entry.metadata.source === 'string' &&
+    entry.metadata.source.trim()
       ? entry.metadata.source
       : null;
   const titleSuffix = getTitleSuffix(entry);
 
   return (
-    <Card variant="outlined" sx={{ borderRadius: 3, borderLeft: `4px solid ${colour}`, overflow: 'hidden', ...(selected !== undefined && { outline: selected ? `2px solid ${colour}` : '2px solid transparent' }) }}>
+    <Card
+      variant="outlined"
+      sx={{
+        borderRadius: 3,
+        borderLeft: `4px solid ${colour}`,
+        overflow: 'hidden',
+        ...(selected !== undefined && {
+          outline: selected ? `2px solid ${colour}` : '2px solid transparent',
+        }),
+      }}
+    >
       <Stack direction="row" alignItems="stretch">
         <Box sx={{ flex: 1, minWidth: 0 }}>
           {/* Deliberately NOT using CardActionArea's `disabled` prop
@@ -233,12 +270,23 @@ export function EntryCard({
             <Stack direction="row" spacing={2} alignItems="center">
               {reorder && (
                 <Box
-                  onClick={(e) => { e.stopPropagation(); openJumpPopover(e); }}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    openJumpPopover(e);
+                  }}
                   sx={{
-                    width: 26, height: 26, borderRadius: '50%', flexShrink: 0,
-                    display: 'flex', alignItems: 'center', justifyContent: 'center',
-                    fontSize: 12, fontWeight: 700, cursor: 'pointer',
-                    bgcolor: reorder.position <= 10 ? TOP10_BADGE.bgcolor : RANK_BADGE.bgcolor,
+                    width: 26,
+                    height: 26,
+                    borderRadius: '50%',
+                    flexShrink: 0,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    fontSize: 12,
+                    fontWeight: 700,
+                    cursor: 'pointer',
+                    bgcolor:
+                      reorder.position <= 10 ? TOP10_BADGE.bgcolor : RANK_BADGE.bgcolor,
                     color: reorder.position <= 10 ? TOP10_BADGE.color : RANK_BADGE.color,
                     border: `1px solid ${reorder.position <= 10 ? TOP10_BADGE.border : 'transparent'}`,
                   }}
@@ -247,7 +295,22 @@ export function EntryCard({
                 </Box>
               )}
               {selected !== undefined && (
-                <Box sx={{ width: 20, height: 20, borderRadius: '50%', border: `2px solid ${selected ? colour : '#ccc'}`, bgcolor: selected ? colour : 'transparent', flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#fff', fontSize: 12, fontWeight: 700 }}>
+                <Box
+                  sx={{
+                    width: 20,
+                    height: 20,
+                    borderRadius: '50%',
+                    border: `2px solid ${selected ? colour : '#ccc'}`,
+                    bgcolor: selected ? colour : 'transparent',
+                    flexShrink: 0,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: '#fff',
+                    fontSize: 12,
+                    fontWeight: 700,
+                  }}
+                >
                   {selected ? '✓' : ''}
                 </Box>
               )}
@@ -267,7 +330,18 @@ export function EntryCard({
                   }}
                 />
               ) : (
-                <Box sx={{ width: 44, height: 44, borderRadius: '50%', bgcolor: `${colour}1A`, display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
+                <Box
+                  sx={{
+                    width: 44,
+                    height: 44,
+                    borderRadius: '50%',
+                    bgcolor: `${colour}1A`,
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    flexShrink: 0,
+                  }}
+                >
                   {/* eslint-disable-next-line react-hooks/static-components */}
                   <Icon sx={{ color: colour, fontSize: 22 }} />
                 </Box>
@@ -294,20 +368,61 @@ export function EntryCard({
                     )}
                   </Typography>
                   {entry.repeatConsumption && (
-                    <Tooltip title="Re-read / Re-watch"><ReplayIcon sx={{ fontSize: 16, color: 'text.secondary', flexShrink: 0, mt: 0.3 }} /></Tooltip>
+                    <Tooltip title="Re-read / Re-watch">
+                      <ReplayIcon
+                        sx={{
+                          fontSize: 16,
+                          color: 'text.secondary',
+                          flexShrink: 0,
+                          mt: 0.3,
+                        }}
+                      />
+                    </Tooltip>
                   )}
                 </Stack>
-                <Stack direction="row" spacing={0.75} alignItems="center" sx={{ minWidth: 0 }}>
-                  <Typography variant="body2" color="text.secondary" noWrap>{buildSubtitle(entry)}</Typography>
+                <Stack
+                  direction="row"
+                  spacing={0.75}
+                  alignItems="center"
+                  sx={{ minWidth: 0 }}
+                >
+                  <Typography variant="body2" color="text.secondary" noWrap>
+                    {buildSubtitle(entry)}
+                  </Typography>
                   {completedSource && (
-                    <Box sx={{ flexShrink: 0, display: 'inline-block', bgcolor: SOURCE_BADGE.bgcolor, color: SOURCE_BADGE.color, border: `1px solid ${SOURCE_BADGE.border}`, borderRadius: 1.5, fontSize: 10, fontWeight: 700, px: 1, py: 0.25 }}>
+                    <Box
+                      sx={{
+                        flexShrink: 0,
+                        display: 'inline-block',
+                        bgcolor: SOURCE_BADGE.bgcolor,
+                        color: SOURCE_BADGE.color,
+                        border: `1px solid ${SOURCE_BADGE.border}`,
+                        borderRadius: 1.5,
+                        fontSize: 10,
+                        fontWeight: 700,
+                        px: 1,
+                        py: 0.25,
+                      }}
+                    >
                       {completedSource}
                     </Box>
                   )}
                 </Stack>
               </Box>
               {entry.rating !== undefined && (
-                <Box sx={{ flexShrink: 0, bgcolor: colour, color: '#fff', fontWeight: 700, fontSize: 12, borderRadius: 20, px: 1.25, py: 0.4, lineHeight: 1.4 }}>
+                <Box
+                  sx={{
+                    flexShrink: 0,
+                    bgcolor: colour,
+                    color: '#fff',
+                    fontWeight: 700,
+                    fontSize: 12,
+                    borderRadius: 20,
+                    px: 1.25,
+                    py: 0.4,
+                    lineHeight: 1.4,
+                  }}
+                >
                   {entry.rating % 1 === 0 ? entry.rating.toFixed(1) : entry.rating}
                 </Box>
               )}
@@ -316,22 +431,59 @@ export function EntryCard({
 
           {statusCfg && (
             <Box sx={{ px: 2, pb: 1.5 }}>
-              <Stack direction="row" flexWrap="wrap" alignItems="center" rowGap={1} columnGap={1}>
-                <Box sx={{ display: 'inline-block', bgcolor: statusCfg.bgcolor, color: statusCfg.color, border: `1px solid ${statusCfg.border}`, borderRadius: 1.5, fontSize: 10, fontWeight: 700, px: 1, py: 0.25 }}>
+              <Stack
+                direction="row"
+                flexWrap="wrap"
+                alignItems="center"
+                rowGap={1}
+                columnGap={1}
+              >
+                <Box
+                  sx={{
+                    display: 'inline-block',
+                    bgcolor: statusCfg.bgcolor,
+                    color: statusCfg.color,
+                    border: `1px solid ${statusCfg.border}`,
+                    borderRadius: 1.5,
+                    fontSize: 10,
+                    fontWeight: 700,
+                    px: 1,
+                    py: 0.25,
+                  }}
+                >
                   {statusCfg.label}
                 </Box>
                 {source && (
-                  <Box sx={{ display: 'inline-block', bgcolor: SOURCE_BADGE.bgcolor, color: SOURCE_BADGE.color, border: `1px solid ${SOURCE_BADGE.border}`, borderRadius: 1.5, fontSize: 10, fontWeight: 700, px: 1, py: 0.25 }}>
+                  <Box
+                    sx={{
+                      display: 'inline-block',
+                      bgcolor: SOURCE_BADGE.bgcolor,
+                      color: SOURCE_BADGE.color,
+                      border: `1px solid ${SOURCE_BADGE.border}`,
+                      borderRadius: 1.5,
+                      fontSize: 10,
+                      fontWeight: 700,
+                      px: 1,
+                      py: 0.25,
+                    }}
+                  >
                     {source}
                   </Box>
                 )}
                 {hasActions && (
-                  <Stack direction="row" spacing={0.75} sx={{ ml: 'auto', flexShrink: 0 }}>
+                  <Stack
+                    direction="row"
+                    spacing={0.75}
+                    sx={{ ml: 'auto', flexShrink: 0 }}
+                  >
                     {onMarkFinished && (
                       <Tooltip title="Mark finished">
                         <IconButton
                           size="small"
-                          onClick={(e) => { e.stopPropagation(); onMarkFinished(); }}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            onMarkFinished();
+                          }}
                           sx={iconBtnSx(colour, 'primary')}
                         >
                           <CheckCircleOutlineIcon sx={{ fontSize: 18 }} />
@@ -342,7 +494,10 @@ export function EntryCard({
                       <Tooltip title="Start tracking">
                         <IconButton
                           size="small"
-                          onClick={(e) => { e.stopPropagation(); void onStartTracking(); }}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            void onStartTracking();
+                          }}
                           sx={iconBtnSx(colour, 'outline')}
                         >
                           <PlayArrowIcon sx={{ fontSize: 18 }} />
@@ -353,7 +508,10 @@ export function EntryCard({
                       <Tooltip title="Move to wishlist">
                         <IconButton
                           size="small"
-                          onClick={(e) => { e.stopPropagation(); void onMoveToWishlist(); }}
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            void onMoveToWishlist();
+                          }}
                           sx={iconBtnSx(colour, 'outline')}
                         >
                           <StarBorderIcon sx={{ fontSize: 18 }} />
@@ -368,11 +526,24 @@ export function EntryCard({
         </Box>
 
         {reorder && (
-          <Stack justifyContent="center" alignItems="center" spacing={0.25} sx={{ px: 1, borderLeft: 1, borderColor: 'divider' }}>
-            <IconButton size="small" disabled={!reorder.onMoveUp} onClick={reorder.onMoveUp}>
+          <Stack
+            justifyContent="center"
+            alignItems="center"
+            spacing={0.25}
+            sx={{ px: 1, borderLeft: 1, borderColor: 'divider' }}
+          >
+            <IconButton
+              size="small"
+              disabled={!reorder.onMoveUp}
+              onClick={reorder.onMoveUp}
+            >
               <KeyboardArrowUpIcon fontSize="small" />
             </IconButton>
-            <IconButton size="small" disabled={!reorder.onMoveDown} onClick={reorder.onMoveDown}>
+            <IconButton
+              size="small"
+              disabled={!reorder.onMoveDown}
+              onClick={reorder.onMoveDown}
+            >
               <KeyboardArrowDownIcon fontSize="small" />
             </IconButton>
           </Stack>
@@ -387,7 +558,11 @@ export function EntryCard({
           anchorOrigin={{ vertical: 'bottom', horizontal: 'left' }}
         >
           <Box sx={{ p: 2, width: 200 }} onClick={(e) => e.stopPropagation()}>
-            <Typography variant="caption" color="text.secondary" sx={{ display: 'block', mb: 1 }}>
+            <Typography
+              variant="caption"
+              color="text.secondary"
+              sx={{ display: 'block', mb: 1 }}
+            >
               Move "{entry.title}" to position:
             </Typography>
             <TextField
@@ -397,13 +572,25 @@ export function EntryCard({
               fullWidth
               value={jumpValue}
               onChange={(e) => setJumpValue(e.target.value)}
-              onKeyDown={(e) => { if (e.key === 'Enter') confirmJump(); }}
-              slotProps={{ htmlInput: { min: 1, max: reorder.maxPosition, style: { textAlign: 'center' } } }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') confirmJump();
+              }}
+              slotProps={{
+                htmlInput: {
+                  min: 1,
+                  max: reorder.maxPosition,
+                  style: { textAlign: 'center' },
+                },
+              }}
               sx={{ mb: 1.5 }}
             />
             <Stack direction="row" spacing={1} justifyContent="flex-end">
-              <Button size="small" onClick={closeJumpPopover}>Cancel</Button>
-              <Button size="small" variant="contained" onClick={confirmJump}>Move</Button>
+              <Button size="small" onClick={closeJumpPopover}>
+                Cancel
+              </Button>
+              <Button size="small" variant="contained" onClick={confirmJump}>
+                Move
+              </Button>
             </Stack>
           </Box>
         </Popover>
