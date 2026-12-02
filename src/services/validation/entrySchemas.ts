@@ -230,6 +230,10 @@ const comicMetadataSchema = z
     // ComicVine" (keyed off issueStart) keeps working without exposing
     // a field the person never asked to fill in.
     isGraphicNovel: z.boolean().optional(),
+    comicSubtype: z.enum(['Issues', 'Graphic Novel', 'Event']).optional(),
+    eventStartYear: z.coerce.number().int().min(1).optional(),
+    eventEndYear: z.coerce.number().int().min(1).optional(),
+    overview: z.string().optional(),
   })
   .refine(
     (data) =>
