@@ -435,7 +435,7 @@ export function EntryForm({
   const issueEnd = watch('metadata.issueEnd' as 'metadata');
   const legacyGraphicNovel = Boolean(watch('metadata.isGraphicNovel' as 'metadata'));
   const comicSubtypeValue = watch('metadata.comicSubtype' as 'metadata');
-  const comicSubtype =
+  const comicSubtype: 'Issues' | 'Graphic Novel' | 'Event' =
     mediaType.id === 'comic'
       ? typeof comicSubtypeValue === 'string'
         ? comicSubtypeValue
