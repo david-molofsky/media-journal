@@ -433,7 +433,21 @@ export function EntryForm({
   const status = watch('status') as EntryStatus | undefined;
   const issueStart = watch('metadata.issueStart' as 'metadata');
   const issueEnd = watch('metadata.issueEnd' as 'metadata');
-  const isGraphicNovel = Boolean(watch('metadata.isGraphicNovel' as 'metadata'));
+  const legacyGraphicNovel = Boolean(watch('metadata.isGraphicNovel' as 'metadata'));
+  const comicSubtypeValue = watch('metadata.comicSubtype' as 'metadata');
+  const comicSubtype = mediaType.id === 'comic'
+    ? (typeof comicSubtypeValue === 'string' ? comicSubtypeValue : legacyGraphicNovel ? 'Graphic Novel' : 'Issues')
+    : 'Issues';
+  const isGraphicNovel = comicSubtype === 'Graphic Novel';
+  const isComicEvent = comicSubtype === 'Event';
+  useEffect(() => {
+    if (mediaType.id === 'comic' && isComicEvent) {
+      setValue('status', 'wishlist', { shouldDirty: true });
+      setValue('completedDate', undefined as unknown as string, { shouldDirty: true });
+      setValue('startedDate', undefined as unknown as string, { shouldDirty: true });
+      setValue('rating', undefined as unknown as number, { shouldDirty: true });
+    }
+  }, [mediaType.id, isComicEvent, setValue]);
   const episodeStart = watch('metadata.episodeStart' as 'metadata');
   const episodeEnd = watch('metadata.episodeEnd' as 'metadata');
   // Poster only ever renders here, in Edit Entry — never in the Library
@@ -535,7 +549,9 @@ export function EntryForm({
     try {
       await onSubmit({
         ...values,
-        status: (values.status ?? 'completed') as EntryStatus,
+        status: (mediaType.id === 'comic' && values.metadata?.comicSubtype === 'Event'
+          ? 'wishlist'
+          : values.status ?? 'completed') as EntryStatus,
         tags: values.tags ?? [],
         mediaType: mediaType.id,
         metadata: metadataResult.data as EntryMetadata,
@@ -1148,12 +1164,47 @@ export function EntryForm({
             />
           )}
 
+          {mediaType.id === 'comic' && (
+            <Stack spacing={0.75}>
+              <Typography variant="caption" color="text.secondary">Subtype</Typography>
+              <Controller
+                name={'metadata.comicSubtype' as 'metadata'}
+                control={control}
+                render={({ field }) => (
+                  <ToggleButtonGroup
+                    value={typeof field.value === 'string' ? field.value : legacyGraphicNovel ? 'Graphic Novel' : 'Issues'}
+                    exclusive
+                    fullWidth
+                    size="small"
+                    aria-label="Comic subtype"
+                    onChange={(_, value) => {
+                      if (!value) return;
+                      field.onChange(value);
+                      setValue('metadata.isGraphicNovel' as 'metadata', (value === 'Graphic Novel') as unknown as EntryMetadata, { shouldDirty: true });
+                      if (value === 'Event') {
+                        setValue('status', 'wishlist', { shouldDirty: true });
+                        setValue('completedDate', undefined as unknown as string, { shouldDirty: true });
+                        setValue('startedDate', undefined as unknown as string, { shouldDirty: true });
+                        setValue('rating', undefined as unknown as number, { shouldDirty: true });
+                      }
+                    }}
+                    sx={{ '& .MuiToggleButton-root': { textTransform: 'none', py: 0.8 } }}
+                  >
+                    <ToggleButton value="Issues">Issues</ToggleButton>
+                    <ToggleButton value="Graphic Novel">Graphic Novel</ToggleButton>
+                    <ToggleButton value="Event">Event</ToggleButton>
+                  </ToggleButtonGroup>
+                )}
+              />
+            </Stack>
+          )}
+
           {/* Status toggle — Wishlist / In Progress / Completed, left to
               right matching the entry's natural progression (same order
               as the Library status tabs — see chat, Sept 2026). Sits
               right below Title so it's the next thing filled in after
               naming the entry. */}
-          <Controller
+          {!isComicEvent && <Controller
             name="status"
             control={control}
             render={({ field }) => (
@@ -1186,7 +1237,7 @@ export function EntryForm({
                 <ToggleButton value="completed">✓ Completed</ToggleButton>
               </ToggleButtonGroup>
             )}
-          />
+          />}
         </Stack>
 
         {mediaType.fields.length > 0 && (
@@ -1200,56 +1251,23 @@ export function EntryForm({
               const consumedAsSecond = new Set(pairs.map(([, b]) => b));
               const fieldByKey = new Map(mediaType.fields.map((f) => [f.key, f]));
 
-              return mediaType.fields.map((field) => {
+              const visibleFields = mediaType.id !== 'comic' ? mediaType.fields : mediaType.fields.filter((field) => {
+                if (isComicEvent) return ['publisher', 'eventStartYear', 'eventEndYear', 'source'].includes(field.key);
+                if (field.key === 'eventStartYear' || field.key === 'eventEndYear') return false;
+                if (isGraphicNovel && (field.key === 'issueStart' || field.key === 'issueEnd')) return false;
+                return true;
+              });
+              return visibleFields.map((field) => {
                 if (consumedAsSecond.has(field.key)) return null; // rendered as part of its pair below
                 const pairedKey = secondOfPair.get(field.key);
                 const pairedField = pairedKey ? fieldByKey.get(pairedKey) : undefined;
 
-                // Comic Issue Start/End + the Graphic Novel toggle are
-                // handled together here rather than through the generic
-                // pair renderer above: checking the toggle hides both
-                // number fields (values stay stored, just not rendered
-                // — see chat, Sept 2026) while the toggle itself always
-                // renders in their place, checked or not.
-                if (mediaType.id === 'comic' && field.key === 'issueStart') {
+                // Issue Start/End are paired only for the Issues subtype.
+                if (mediaType.id === 'comic' && field.key === 'issueStart' && pairedField) {
                   return (
-                    <Stack key={field.key} spacing={2}>
-                      {!isGraphicNovel && pairedField && (
-                        <Stack direction="row" spacing={2}>
-                          <Box sx={{ flex: 1 }}>{renderMetadataField(field)}</Box>
-                          <Box sx={{ flex: 1 }}>{renderMetadataField(pairedField)}</Box>
-                        </Stack>
-                      )}
-                      <Controller
-                        name={'metadata.isGraphicNovel' as 'metadata'}
-                        control={control}
-                        render={({ field: controllerField }) => (
-                          <FormControlLabel
-                            control={
-                              <Switch
-                                checked={Boolean(controllerField.value)}
-                                onChange={(e) => {
-                                  const checked = e.target.checked;
-                                  controllerField.onChange(checked);
-                                  // Silently default Issue Start to 1 so
-                                  // "Fetch issue details from ComicVine"
-                                  // (keyed off issueStart) keeps working
-                                  // without exposing a field the person
-                                  // never asked to fill in — see chat.
-                                  if (checked && typeof issueStart !== 'number') {
-                                    setValue(
-                                      'metadata.issueStart' as 'metadata',
-                                      1 as unknown as EntryMetadata,
-                                      { shouldDirty: true },
-                                    );
-                                  }
-                                }}
-                              />
-                            }
-                            label="Graphic Novel"
-                          />
-                        )}
-                      />
+                    <Stack key={field.key} direction="row" spacing={2}>
+                      <Box sx={{ flex: 1 }}>{renderMetadataField(field)}</Box>
+                      <Box sx={{ flex: 1 }}>{renderMetadataField(pairedField)}</Box>
                     </Stack>
                   );
                 }
@@ -1266,7 +1284,7 @@ export function EntryForm({
               });
             })()}
             {mediaType.id === 'comic' &&
-              !isGraphicNovel &&
+              !isGraphicNovel && !isComicEvent &&
               typeof issueStart === 'number' &&
               typeof issueEnd === 'number' &&
               issueEnd >= issueStart && (
@@ -1309,14 +1327,15 @@ export function EntryForm({
               mediaType.id === 'tv' ||
               mediaType.id === 'podcast' ||
               mediaType.id === 'book' ||
-              mediaType.id === 'audiobook') && (
+              mediaType.id === 'audiobook' ||
+              (mediaType.id === 'comic' && isComicEvent)) && (
               <Controller
                 name={'metadata.overview' as 'metadata'}
                 control={control}
                 render={({ field: controllerField, fieldState }) => (
                   <TextField
                     label={
-                      mediaType.id === 'podcast'
+                      mediaType.id === 'comic' ? 'Description' : mediaType.id === 'podcast'
                         ? 'Show Notes'
                         : mediaType.id === 'book' || mediaType.id === 'audiobook'
                           ? 'Description'
