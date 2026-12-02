@@ -43,6 +43,12 @@ describe('statistics calculations', () => {
         'episode',
       ),
     ).toBe(4);
+    expect(
+      getEntryWeight(
+        storedEntry({ mediaType: 'comic', metadata: { comicSubtype: 'Event' } }),
+        'season',
+      ),
+    ).toBe(0);
   });
 
   it('splits comma-separated people and de-duplicates a person within one entry', () => {
