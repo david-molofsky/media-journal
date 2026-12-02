@@ -146,7 +146,9 @@ async function entriesForYear(
     entries = await db.mediaEntries.toArray();
   }
   const completedOnly = entries.filter(
-    (entry) => (!entry.status || entry.status === 'completed') && entry.metadata.comicSubtype !== 'Event',
+    (entry) =>
+      (!entry.status || entry.status === 'completed') &&
+      entry.metadata.comicSubtype !== 'Event',
   );
   return applyStatsFilters(completedOnly, filters);
 }
@@ -994,7 +996,9 @@ export async function getRollingMonthlyBreakdown(
     db.mediaEntries.toArray(),
     getTvTrackingMode(),
   ]);
-  const completedOnly = allEntries.filter((e) => (!e.status || e.status === 'completed') && e.metadata.comicSubtype !== 'Event');
+  const completedOnly = allEntries.filter(
+    (e) => (!e.status || e.status === 'completed') && e.metadata.comicSubtype !== 'Event',
+  );
   const inWindow = completedOnly.filter((e) => {
     if (!e.completedDate) return false;
     const d = dayjs(e.completedDate);

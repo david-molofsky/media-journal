@@ -435,9 +435,14 @@ export function EntryForm({
   const issueEnd = watch('metadata.issueEnd' as 'metadata');
   const legacyGraphicNovel = Boolean(watch('metadata.isGraphicNovel' as 'metadata'));
   const comicSubtypeValue = watch('metadata.comicSubtype' as 'metadata');
-  const comicSubtype = mediaType.id === 'comic'
-    ? (typeof comicSubtypeValue === 'string' ? comicSubtypeValue : legacyGraphicNovel ? 'Graphic Novel' : 'Issues')
-    : 'Issues';
+  const comicSubtype =
+    mediaType.id === 'comic'
+      ? typeof comicSubtypeValue === 'string'
+        ? comicSubtypeValue
+        : legacyGraphicNovel
+          ? 'Graphic Novel'
+          : 'Issues'
+      : 'Issues';
   const isGraphicNovel = comicSubtype === 'Graphic Novel';
   const isComicEvent = comicSubtype === 'Event';
   useEffect(() => {
@@ -551,7 +556,7 @@ export function EntryForm({
         ...values,
         status: (mediaType.id === 'comic' && values.metadata?.comicSubtype === 'Event'
           ? 'wishlist'
-          : values.status ?? 'completed') as EntryStatus,
+          : (values.status ?? 'completed')) as EntryStatus,
         tags: values.tags ?? [],
         mediaType: mediaType.id,
         metadata: metadataResult.data as EntryMetadata,
@@ -1166,13 +1171,21 @@ export function EntryForm({
 
           {mediaType.id === 'comic' && (
             <Stack spacing={0.75}>
-              <Typography variant="caption" color="text.secondary">Subtype</Typography>
+              <Typography variant="caption" color="text.secondary">
+                Subtype
+              </Typography>
               <Controller
                 name={'metadata.comicSubtype' as 'metadata'}
                 control={control}
                 render={({ field }) => (
                   <ToggleButtonGroup
-                    value={typeof field.value === 'string' ? field.value : legacyGraphicNovel ? 'Graphic Novel' : 'Issues'}
+                    value={
+                      typeof field.value === 'string'
+                        ? field.value
+                        : legacyGraphicNovel
+                          ? 'Graphic Novel'
+                          : 'Issues'
+                    }
                     exclusive
                     fullWidth
                     size="small"
@@ -1180,7 +1193,11 @@ export function EntryForm({
                     onChange={(_, value) => {
                       if (!value) return;
                       field.onChange(value);
-                      setValue('metadata.isGraphicNovel' as 'metadata', (value === 'Graphic Novel') as unknown as EntryMetadata, { shouldDirty: true });
+                      setValue(
+                        'metadata.isGraphicNovel' as 'metadata',
+                        (value === 'Graphic Novel') as unknown as EntryMetadata,
+                        { shouldDirty: true },
+                      );
                       if (value === 'Graphic Novel' && typeof issueStart !== 'number') {
                         // Preserve the existing Graphic Novel behaviour that
                         // defaults Issue Start to 1 for ComicVine issue lookup.
@@ -1192,9 +1209,15 @@ export function EntryForm({
                       }
                       if (value === 'Event') {
                         setValue('status', 'wishlist', { shouldDirty: true });
-                        setValue('completedDate', undefined as unknown as string, { shouldDirty: true });
-                        setValue('startedDate', undefined as unknown as string, { shouldDirty: true });
-                        setValue('rating', undefined as unknown as number, { shouldDirty: true });
+                        setValue('completedDate', undefined as unknown as string, {
+                          shouldDirty: true,
+                        });
+                        setValue('startedDate', undefined as unknown as string, {
+                          shouldDirty: true,
+                        });
+                        setValue('rating', undefined as unknown as number, {
+                          shouldDirty: true,
+                        });
                       }
                     }}
                     sx={{ '& .MuiToggleButton-root': { textTransform: 'none', py: 0.8 } }}
@@ -1213,40 +1236,42 @@ export function EntryForm({
               as the Library status tabs — see chat, Sept 2026). Sits
               right below Title so it's the next thing filled in after
               naming the entry. */}
-          {!isComicEvent && <Controller
-            name="status"
-            control={control}
-            render={({ field }) => (
-              <ToggleButtonGroup
-                value={field.value ?? 'completed'}
-                exclusive
-                onChange={(_, v) => {
-                  if (!v) return;
-                  field.onChange(v);
-                  // Clear completedDate when switching away from completed
-                  if (v !== 'completed')
-                    setValue('completedDate', undefined as unknown as string);
-                  // Restore today when switching back to completed
-                  if (v === 'completed') setValue('completedDate', todayIso());
-                  // In Progress needs a start date to place it on the
-                  // Timeline (it renders as running from start to today
-                  // — see TimelineChart) — default to today rather than
-                  // leaving it blank, without clobbering a date the
-                  // person already entered.
-                  if (v === 'in_progress' && !getValues('startedDate')) {
-                    setValue('startedDate', todayIso());
-                  }
-                }}
-                size="small"
-                fullWidth
-                aria-label="Entry status"
-              >
-                <ToggleButton value="wishlist">★ Wishlist</ToggleButton>
-                <ToggleButton value="in_progress">▶ In Progress</ToggleButton>
-                <ToggleButton value="completed">✓ Completed</ToggleButton>
-              </ToggleButtonGroup>
-            )}
-          />}
+          {!isComicEvent && (
+            <Controller
+              name="status"
+              control={control}
+              render={({ field }) => (
+                <ToggleButtonGroup
+                  value={field.value ?? 'completed'}
+                  exclusive
+                  onChange={(_, v) => {
+                    if (!v) return;
+                    field.onChange(v);
+                    // Clear completedDate when switching away from completed
+                    if (v !== 'completed')
+                      setValue('completedDate', undefined as unknown as string);
+                    // Restore today when switching back to completed
+                    if (v === 'completed') setValue('completedDate', todayIso());
+                    // In Progress needs a start date to place it on the
+                    // Timeline (it renders as running from start to today
+                    // — see TimelineChart) — default to today rather than
+                    // leaving it blank, without clobbering a date the
+                    // person already entered.
+                    if (v === 'in_progress' && !getValues('startedDate')) {
+                      setValue('startedDate', todayIso());
+                    }
+                  }}
+                  size="small"
+                  fullWidth
+                  aria-label="Entry status"
+                >
+                  <ToggleButton value="wishlist">★ Wishlist</ToggleButton>
+                  <ToggleButton value="in_progress">▶ In Progress</ToggleButton>
+                  <ToggleButton value="completed">✓ Completed</ToggleButton>
+                </ToggleButtonGroup>
+              )}
+            />
+          )}
         </Stack>
 
         {mediaType.fields.length > 0 && (
@@ -1260,19 +1285,37 @@ export function EntryForm({
               const consumedAsSecond = new Set(pairs.map(([, b]) => b));
               const fieldByKey = new Map(mediaType.fields.map((f) => [f.key, f]));
 
-              const visibleFields = mediaType.id !== 'comic' ? mediaType.fields : mediaType.fields.filter((field) => {
-                if (isComicEvent) return ['publisher', 'eventStartYear', 'eventEndYear', 'source'].includes(field.key);
-                if (field.key === 'eventStartYear' || field.key === 'eventEndYear') return false;
-                if (isGraphicNovel && (field.key === 'issueStart' || field.key === 'issueEnd')) return false;
-                return true;
-              });
+              const visibleFields =
+                mediaType.id !== 'comic'
+                  ? mediaType.fields
+                  : mediaType.fields.filter((field) => {
+                      if (isComicEvent)
+                        return [
+                          'publisher',
+                          'eventStartYear',
+                          'eventEndYear',
+                          'source',
+                        ].includes(field.key);
+                      if (field.key === 'eventStartYear' || field.key === 'eventEndYear')
+                        return false;
+                      if (
+                        isGraphicNovel &&
+                        (field.key === 'issueStart' || field.key === 'issueEnd')
+                      )
+                        return false;
+                      return true;
+                    });
               return visibleFields.map((field) => {
                 if (consumedAsSecond.has(field.key)) return null; // rendered as part of its pair below
                 const pairedKey = secondOfPair.get(field.key);
                 const pairedField = pairedKey ? fieldByKey.get(pairedKey) : undefined;
 
                 // Issue Start/End are paired only for the Issues subtype.
-                if (mediaType.id === 'comic' && field.key === 'issueStart' && pairedField) {
+                if (
+                  mediaType.id === 'comic' &&
+                  field.key === 'issueStart' &&
+                  pairedField
+                ) {
                   return (
                     <Stack key={field.key} direction="row" spacing={2}>
                       <Box sx={{ flex: 1 }}>{renderMetadataField(field)}</Box>
@@ -1293,7 +1336,8 @@ export function EntryForm({
               });
             })()}
             {mediaType.id === 'comic' &&
-              !isGraphicNovel && !isComicEvent &&
+              !isGraphicNovel &&
+              !isComicEvent &&
               typeof issueStart === 'number' &&
               typeof issueEnd === 'number' &&
               issueEnd >= issueStart && (
@@ -1344,11 +1388,13 @@ export function EntryForm({
                 render={({ field: controllerField, fieldState }) => (
                   <TextField
                     label={
-                      mediaType.id === 'comic' ? 'Description' : mediaType.id === 'podcast'
-                        ? 'Show Notes'
-                        : mediaType.id === 'book' || mediaType.id === 'audiobook'
-                          ? 'Description'
-                          : 'Overview'
+                      mediaType.id === 'comic'
+                        ? 'Description'
+                        : mediaType.id === 'podcast'
+                          ? 'Show Notes'
+                          : mediaType.id === 'book' || mediaType.id === 'audiobook'
+                            ? 'Description'
+                            : 'Overview'
                     }
                     multiline
                     minRows={3}
