@@ -124,7 +124,9 @@ function getTitleSuffix(entry: MediaEntry): string | null {
     const parts: string[] = [];
     const volume = entry.metadata.volume;
     if (typeof volume === 'string' && volume.trim()) parts.push(`Vol. ${volume.trim()}`);
-    if (entry.metadata.isGraphicNovel) {
+    if (entry.metadata.comicSubtype === 'Event') {
+      parts.push('Event');
+    } else if (entry.metadata.isGraphicNovel || entry.metadata.comicSubtype === 'Graphic Novel') {
       // Graphic Novel entries never show an issue count, regardless of
       // whatever Issue Start/End happen to hold underneath — see chat,
       // Sept 2026 (EntryForm silently defaults Issue Start to 1 when
