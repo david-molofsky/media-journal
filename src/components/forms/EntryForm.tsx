@@ -444,7 +444,7 @@ export function EntryForm({
           : 'Issues'
       : 'Issues';
   const isGraphicNovel = comicSubtype === 'Graphic Novel';
-  const isComicEvent = comicSubtype === 'Event';
+  const isComicEvent = String(comicSubtype) === 'Event';
   useEffect(() => {
     if (mediaType.id === 'comic' && isComicEvent) {
       setValue('status', 'wishlist', { shouldDirty: true });
