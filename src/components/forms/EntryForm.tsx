@@ -1169,68 +1169,6 @@ export function EntryForm({
             />
           )}
 
-          {mediaType.id === 'comic' && (
-            <Stack spacing={0.75}>
-              <Typography variant="caption" color="text.secondary">
-                Subtype
-              </Typography>
-              <Controller
-                name={'metadata.comicSubtype' as 'metadata'}
-                control={control}
-                render={({ field }) => (
-                  <ToggleButtonGroup
-                    value={
-                      typeof field.value === 'string'
-                        ? field.value
-                        : legacyGraphicNovel
-                          ? 'Graphic Novel'
-                          : 'Issues'
-                    }
-                    exclusive
-                    fullWidth
-                    size="small"
-                    aria-label="Comic subtype"
-                    onChange={(_, value) => {
-                      if (!value) return;
-                      field.onChange(value);
-                      setValue(
-                        'metadata.isGraphicNovel' as 'metadata',
-                        (value === 'Graphic Novel') as unknown as EntryMetadata,
-                        { shouldDirty: true },
-                      );
-                      if (value === 'Graphic Novel' && typeof issueStart !== 'number') {
-                        // Preserve the existing Graphic Novel behaviour that
-                        // defaults Issue Start to 1 for ComicVine issue lookup.
-                        setValue(
-                          'metadata.issueStart' as 'metadata',
-                          1 as unknown as EntryMetadata,
-                          { shouldDirty: true },
-                        );
-                      }
-                      if (value === 'Event') {
-                        setValue('status', 'wishlist', { shouldDirty: true });
-                        setValue('completedDate', undefined as unknown as string, {
-                          shouldDirty: true,
-                        });
-                        setValue('startedDate', undefined as unknown as string, {
-                          shouldDirty: true,
-                        });
-                        setValue('rating', undefined as unknown as number, {
-                          shouldDirty: true,
-                        });
-                      }
-                    }}
-                    sx={{ '& .MuiToggleButton-root': { textTransform: 'none', py: 0.8 } }}
-                  >
-                    <ToggleButton value="Issues">Issues</ToggleButton>
-                    <ToggleButton value="Graphic Novel">Graphic Novel</ToggleButton>
-                    <ToggleButton value="Event">Event</ToggleButton>
-                  </ToggleButtonGroup>
-                )}
-              />
-            </Stack>
-          )}
-
           {/* Status toggle — Wishlist / In Progress / Completed, left to
               right matching the entry's natural progression (same order
               as the Library status tabs — see chat, Sept 2026). Sits
@@ -1279,6 +1217,89 @@ export function EntryForm({
             <Typography variant="subtitle2" color="text.secondary">
               Media Details
             </Typography>
+            {mediaType.id === 'comic' && (
+              <Stack spacing={1}>
+                <Typography variant="body2" color="text.secondary" fontWeight={600}>
+                  Subtype
+                </Typography>
+                <Controller
+                  name={'metadata.comicSubtype' as 'metadata'}
+                  control={control}
+                  render={({ field }) => (
+                    <ToggleButtonGroup
+                      value={
+                        typeof field.value === 'string'
+                          ? field.value
+                          : legacyGraphicNovel
+                            ? 'Graphic Novel'
+                            : 'Issues'
+                      }
+                      exclusive
+                      fullWidth
+                      size="small"
+                      aria-label="Comic subtype"
+                      onChange={(_, value) => {
+                        if (!value) return;
+                        field.onChange(value);
+                        setValue(
+                          'metadata.isGraphicNovel' as 'metadata',
+                          (value === 'Graphic Novel') as unknown as EntryMetadata,
+                          { shouldDirty: true },
+                        );
+                        if (value === 'Graphic Novel' && typeof issueStart !== 'number') {
+                          // Preserve the existing Graphic Novel behaviour that
+                          // defaults Issue Start to 1 for ComicVine issue lookup.
+                          setValue(
+                            'metadata.issueStart' as 'metadata',
+                            1 as unknown as EntryMetadata,
+                            { shouldDirty: true },
+                          );
+                        }
+                        if (value === 'Event') {
+                          setValue('status', 'wishlist', { shouldDirty: true });
+                          setValue('completedDate', undefined as unknown as string, {
+                            shouldDirty: true,
+                          });
+                          setValue('startedDate', undefined as unknown as string, {
+                            shouldDirty: true,
+                          });
+                          setValue('rating', undefined as unknown as number, {
+                            shouldDirty: true,
+                          });
+                        }
+                      }}
+                      sx={{
+                        gap: 1,
+                        '& .MuiToggleButtonGroup-grouped': {
+                          border: '1px solid',
+                          borderColor: 'divider',
+                          borderRadius: '999px !important',
+                          px: 2,
+                          py: 0.65,
+                          textTransform: 'none',
+                        },
+                        '& .MuiToggleButtonGroup-grouped:not(:first-of-type)': {
+                          borderLeft: '1px solid',
+                          borderLeftColor: 'divider',
+                          ml: 0,
+                        },
+                        '& .Mui-selected': {
+                          bgcolor: 'action.selected',
+                          color: 'primary.main',
+                          borderColor: 'primary.main',
+                          fontWeight: 700,
+                        },
+                        '& .Mui-selected:hover': { bgcolor: 'action.hover' },
+                      }}
+                    >
+                      <ToggleButton value="Issues">Issues</ToggleButton>
+                      <ToggleButton value="Graphic Novel">Graphic Novel</ToggleButton>
+                      <ToggleButton value="Event">Event</ToggleButton>
+                    </ToggleButtonGroup>
+                  )}
+                />
+              </Stack>
+            )}
             {(() => {
               const pairs = FIELD_PAIRS[mediaType.id] ?? [];
               const secondOfPair = new Map(pairs.map(([a, b]) => [a, b]));
