@@ -431,6 +431,33 @@ export function EntryForm({
   }, [isDirty]);
 
   const status = watch('status') as EntryStatus | undefined;
+  const comicPublisher = watch('metadata.publisher' as 'metadata') as unknown as
+    string | undefined;
+  const genres = watch('genres');
+
+  // Marvel comics are automatically classified as Superhero. This is
+  // deliberately additive: changing the publisher later never removes
+  // a genre the user may still consider accurate.
+  useEffect(() => {
+    if (
+      mediaType.id !== 'comic' ||
+      typeof comicPublisher !== 'string' ||
+      comicPublisher.trim().toLowerCase() !== 'marvel'
+    ) {
+      return;
+    }
+
+    const currentGenres = getValues('genres') ?? [];
+    const alreadyHasSuperhero = currentGenres.some(
+      (genre) => genre.trim().toLowerCase() === 'superhero',
+    );
+    if (!alreadyHasSuperhero) {
+      setValue('genres', [...currentGenres, 'Superhero'], {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
+    }
+  }, [mediaType.id, comicPublisher, genres, getValues, setValue]);
   const issueStart = watch('metadata.issueStart' as 'metadata');
   const issueEnd = watch('metadata.issueEnd' as 'metadata');
   const legacyGraphicNovel = Boolean(watch('metadata.isGraphicNovel' as 'metadata'));
