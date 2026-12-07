@@ -431,7 +431,8 @@ export function EntryForm({
   }, [isDirty]);
 
   const status = watch('status') as EntryStatus | undefined;
-  const comicPublisher = watch('metadata.publisher' as 'metadata') as unknown as string | undefined;
+  const comicPublisher = watch('metadata.publisher' as 'metadata') as unknown as
+    string | undefined;
   const genres = watch('genres');
 
   // Marvel comics are automatically classified as Superhero. This is
