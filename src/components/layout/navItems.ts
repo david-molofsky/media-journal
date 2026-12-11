@@ -3,6 +3,7 @@ import CollectionsBookmarkOutlinedIcon from '@mui/icons-material/CollectionsBook
 import AddCircleOutlinedIcon from '@mui/icons-material/AddCircleOutlined';
 import InsightsOutlinedIcon from '@mui/icons-material/InsightsOutlined';
 import SettingsOutlinedIcon from '@mui/icons-material/SettingsOutlined';
+import AutoStoriesOutlinedIcon from '@mui/icons-material/AutoStoriesOutlined';
 import type { SvgIconComponent } from '@mui/icons-material';
 import { ROUTES } from '@/routes/paths';
 
@@ -19,4 +20,5 @@ export const navItems: NavItem[] = [
   { label: 'Add', path: ROUTES.addEntry, icon: AddCircleOutlinedIcon },
   { label: 'Statistics', path: ROUTES.statistics, icon: InsightsOutlinedIcon },
   { label: 'Settings', path: ROUTES.settings, icon: SettingsOutlinedIcon },
+  { label: 'Comic Events', path: ROUTES.comicEvents, icon: AutoStoriesOutlinedIcon },
 ];
