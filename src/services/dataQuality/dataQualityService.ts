@@ -38,12 +38,12 @@ const SOURCE_ALIASES: Record<string, string> = {
 function comparable(value: string): string {
   return value
     .normalize('NFKD')
-    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/[\\u0300-\\u036f]/g, '')
     .toLocaleLowerCase()
     .replace(/&/g, 'and')
     .replace(/[^a-z0-9]+/g, ' ')
     .trim()
-    .replace(/\s+/g, ' ');
+    .replace(/\\s+/g, ' ');
 }
 
 function presentationScore(value: string): number {
@@ -52,10 +52,57 @@ function presentationScore(value: string): number {
   return uppercase * 2 + separators;
 }
 
-function titleKey(entry: MediaEntry): string {
+/** Treat common title punctuation, spacing and trailing-article styles as equivalent. */
+function normalizedTitle(value: string): string {
+  let title = comparable(value);
+  title = title.replace(/^(.+) (the|a|an)$/, '$2 $1');
+  return title.replace(/\\s+/g, '');
+}
+
+function consumptionScope(entry: MediaEntry): string {
   const consumption =
     entry.status === 'completed' ? (entry.completedDate ?? 'no-date') : entry.status;
-  return `${comparable(entry.title)}::${comparable(entry.mediaType)}::${consumption}`;
+  return `${comparable(entry.mediaType)}::${consumption}`;
+}
+
+function titleKey(entry: MediaEntry): string {
+  return `${normalizedTitle(entry.title)}::${consumptionScope(entry)}`;
+}
+
+/** Levenshtein distance; used only for conservative, same-scope title comparisons. */
+function editDistance(left: string, right: string): number {
+  let previous = Array.from({ length: right.length + 1 }, (_, index) => index);
+  for (let i = 1; i <= left.length; i += 1) {
+    const current = [i];
+    for (let j = 1; j <= right.length; j += 1) {
+      current[j] = Math.min(
+        current[j - 1]! + 1,
+        previous[j]! + 1,
+        previous[j - 1]! + (left[i - 1] === right[j - 1] ? 0 : 1),
+      );
+    }
+    previous = current;
+  }
+  return previous[right.length]!;
+}
+
+/**
+ * Exact normalized titles always match. Fuzzy matching is deliberately limited
+ * to longer titles and one small edit, avoiding noisy matches on short titles
+ * and title variants that contain different sequel/volume numbers.
+ */
+function titlesLikelyMatch(left: string, right: string): boolean {
+  if (left === right) return true;
+  const shortest = Math.min(left.length, right.length);
+  if (shortest < 8 || Math.abs(left.length - right.length) > 1) return false;
+
+  const leftNumbers = left.match(/\\d+/g) ?? [];
+  const rightNumbers = right.match(/\\d+/g) ?? [];
+  if (leftNumbers.join(',') !== rightNumbers.join(',')) return false;
+
+  const distance = editDistance(left, right);
+  const similarity = 1 - distance / Math.max(left.length, right.length);
+  return distance <= 1 && similarity >= 0.88;
 }
 
 function importSources(entry: MediaEntry): string[] {
@@ -68,38 +115,56 @@ export function duplicateAcceptanceKey(entryIds: string[]): string {
   return JSON.stringify([...entryIds].sort());
 }
 
+function buildDuplicateGroup(matches: MediaEntry[]): DuplicateGroup {
+  const sources = new Set(matches.flatMap(importSources));
+  const externalIds = new Set(
+    matches.flatMap((entry) =>
+      Object.entries(entry.metadata ?? {})
+        .filter(([name, value]) => /id$/i.test(name) && value !== undefined)
+        .map(([name, value]) => `${name}:${String(value)}`),
+    ),
+  );
+  const acceptanceKey = duplicateAcceptanceKey(matches.map(({ id }) => id));
+  return {
+    key: titleKey(matches[0]!),
+    acceptanceKey,
+    entries: [...matches].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)),
+    repeatImportConflict: sources.size > 1 || externalIds.size > 1,
+  };
+}
+
 function analyseDuplicates(
   entries: MediaEntry[],
   acceptedDuplicateGroups: ReadonlySet<string>,
 ): DuplicateGroup[] {
-  const groups = new Map<string, MediaEntry[]>();
+  const scopes = new Map<string, MediaEntry[]>();
   for (const entry of entries) {
-    const key = titleKey(entry);
-    if (!comparable(entry.title) || !comparable(entry.mediaType)) continue;
-    groups.set(key, [...(groups.get(key) ?? []), entry]);
+    if (!normalizedTitle(entry.title) || !comparable(entry.mediaType)) continue;
+    const scope = consumptionScope(entry);
+    scopes.set(scope, [...(scopes.get(scope) ?? []), entry]);
   }
 
-  return Array.from(groups.entries())
-    .filter(([, matches]) => matches.length > 1)
-    .map(([key, matches]) => {
-      const sources = new Set(matches.flatMap(importSources));
-      const externalIds = new Set(
-        matches.flatMap((entry) =>
-          Object.entries(entry.metadata ?? [])
-            .filter(([name, value]) => /id$/i.test(name) && value !== undefined)
-            .map(([name, value]) => `${name}:${String(value)}`),
-        ),
+  const groups: DuplicateGroup[] = [];
+  for (const scopedEntries of scopes.values()) {
+    // Complete-link grouping prevents a chain of individually similar titles
+    // from combining records whose titles are not themselves sufficiently close.
+    const candidates: MediaEntry[][] = [];
+    for (const entry of scopedEntries) {
+      const title = normalizedTitle(entry.title);
+      const matchingGroup = candidates.find((group) =>
+        group.every((member) => titlesLikelyMatch(title, normalizedTitle(member.title))),
       );
-      const acceptanceKey = duplicateAcceptanceKey(matches.map(({ id }) => id));
-      return {
-        key,
-        acceptanceKey,
-        entries: [...matches].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)),
-        repeatImportConflict: sources.size > 1 || externalIds.size > 1,
-      };
-    })
-    .filter(({ acceptanceKey }) => !acceptedDuplicateGroups.has(acceptanceKey))
-    .sort((a, b) => a.entries[0]!.title.localeCompare(b.entries[0]!.title));
+      if (matchingGroup) matchingGroup.push(entry);
+      else candidates.push([entry]);
+    }
+    for (const matches of candidates) {
+      if (matches.length < 2) continue;
+      const group = buildDuplicateGroup(matches);
+      if (!acceptedDuplicateGroups.has(group.acceptanceKey)) groups.push(group);
+    }
+  }
+
+  return groups.sort((a, b) => a.entries[0]!.title.localeCompare(b.entries[0]!.title));
 }
 
 interface ValueOccurrence {
