@@ -16,6 +16,7 @@ export const ROUTES = {
   settings: '/settings',
   integrations: '/integrations',
   reminders: '/reminders',
+  comicEvents: '/comic-events',
   malCallback: '/settings/mal-callback',
   traktCallback: '/settings/trakt-callback',
 } as const;

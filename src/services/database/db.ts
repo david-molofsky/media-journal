@@ -7,6 +7,7 @@ import type {
   PodcastSubscription,
 } from '@/models';
 import type { Reminder } from '@/models/Reminder';
+import type { ComicEvent, ComicEventIssue } from '@/models/ComicEvent';
 import { previousConsumption } from '@/utils/repeatDetection';
 import { defaultMediaTypes } from './defaultMediaTypes';
 import { mapOpenLibrarySubjectsToGenres } from '@/utils/openLibraryGenreMap';
@@ -34,6 +35,8 @@ export class MediaJournalDatabase extends Dexie {
   appSettings!: EntityTable<AppSettingRecord, 'key'>;
   podcastSubscriptions!: EntityTable<PodcastSubscription, 'id'>;
   reminders!: EntityTable<Reminder, 'id'>;
+  comicEvents!: EntityTable<ComicEvent, 'id'>;
+  comicEventIssues!: EntityTable<ComicEventIssue, 'id'>;
 
   constructor() {
     super('MediaJournalDatabase');
@@ -1537,6 +1540,19 @@ export class MediaJournalDatabase extends Dexie {
       inProgressEntries: null,
       podcastSubscriptions: 'id, feedUrl, createdAt',
       reminders: 'id, dueAt, entryId',
+    });
+
+    // Comic Event Reading Tracker: event containers and ordered issue records.
+    this.version(35).stores({
+      mediaEntries:
+        'id, completedDate, mediaType, title, rating, completedYear, status, createdAt, [completedYear+mediaType], [completedDate+rating]',
+      mediaTypes: 'id, enabled',
+      appSettings: 'key',
+      inProgressEntries: null,
+      podcastSubscriptions: 'id, feedUrl, createdAt',
+      reminders: 'id, dueAt, entryId',
+      comicEvents: 'id, title, publisher, year',
+      comicEventIssues: 'id, eventId, order, linkedEntryId, [eventId+order]',
     });
   }
 }
