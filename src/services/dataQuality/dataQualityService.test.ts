@@ -17,6 +17,38 @@ describe('data quality analysis', () => {
     ]);
   });
 
+  it('finds minor title typos and common trailing-article variations', () => {
+    const report = analyseDataHealth([
+      storedEntry({ id: 'typo-a', title: 'The Amazing Spider-Man' }),
+      storedEntry({ id: 'typo-b', title: 'The Amazing Spidre-Man' }),
+      storedEntry({ id: 'article-a', title: 'The Office', completedDate: '2026-09-16' }),
+      storedEntry({ id: 'article-b', title: 'Office, The', completedDate: '2026-09-16' }),
+    ]);
+
+    expect(report.duplicates).toHaveLength(2);
+    expect(report.duplicates.map(({ entries }) => entries.map(({ id }) => id).sort())).toEqual(
+      expect.arrayContaining([
+        ['typo-a', 'typo-b'],
+        ['article-a', 'article-b'],
+      ]),
+    );
+  });
+
+  it('does not fuzzy-match short titles, sequels, different media types or different completion dates', () => {
+    const report = analyseDataHealth([
+      storedEntry({ id: 'short-a', title: 'Arrival' }),
+      storedEntry({ id: 'short-b', title: 'Arrivals' }),
+      storedEntry({ id: 'sequel-a', title: 'Spider-Man 2' }),
+      storedEntry({ id: 'sequel-b', title: 'Spider-Man 3' }),
+      storedEntry({ id: 'type-a', title: 'The Amazing Spider-Man', mediaType: 'Film' }),
+      storedEntry({ id: 'type-b', title: 'The Amazing Spidre-Man', mediaType: 'Comic' }),
+      storedEntry({ id: 'date-a', title: 'The Amazing Spider-Man', completedDate: '2026-09-15' }),
+      storedEntry({ id: 'date-b', title: 'The Amazing Spidre-Man', completedDate: '2026-09-16' }),
+    ]);
+
+    expect(report.duplicates).toHaveLength(0);
+  });
+
   it('finds source aliases and case or punctuation variations', () => {
     const report = analyseDataHealth([
       storedEntry({
