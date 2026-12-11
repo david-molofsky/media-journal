@@ -26,7 +26,9 @@ describe('data quality analysis', () => {
     ]);
 
     expect(report.duplicates).toHaveLength(2);
-    expect(report.duplicates.map(({ entries }) => entries.map(({ id }) => id).sort())).toEqual(
+    expect(
+      report.duplicates.map(({ entries }) => entries.map(({ id }) => id).sort()),
+    ).toEqual(
       expect.arrayContaining([
         ['typo-a', 'typo-b'],
         ['article-a', 'article-b'],
@@ -42,8 +44,16 @@ describe('data quality analysis', () => {
       storedEntry({ id: 'sequel-b', title: 'Spider-Man 3' }),
       storedEntry({ id: 'type-a', title: 'The Amazing Spider-Man', mediaType: 'Film' }),
       storedEntry({ id: 'type-b', title: 'The Amazing Spidre-Man', mediaType: 'Comic' }),
-      storedEntry({ id: 'date-a', title: 'The Amazing Spider-Man', completedDate: '2026-09-15' }),
-      storedEntry({ id: 'date-b', title: 'The Amazing Spidre-Man', completedDate: '2026-09-16' }),
+      storedEntry({
+        id: 'date-a',
+        title: 'The Amazing Spider-Man',
+        completedDate: '2026-09-15',
+      }),
+      storedEntry({
+        id: 'date-b',
+        title: 'The Amazing Spidre-Man',
+        completedDate: '2026-09-16',
+      }),
     ]);
 
     expect(report.duplicates).toHaveLength(0);

@@ -164,9 +164,7 @@ function analyseDuplicates(
     }
   }
 
-  return groups.sort((a, b) =>
-    a.entries[0]!.title.localeCompare(b.entries[0]!.title),
-  );
+  return groups.sort((a, b) => a.entries[0]!.title.localeCompare(b.entries[0]!.title));
 }
 
 interface ValueOccurrence {
