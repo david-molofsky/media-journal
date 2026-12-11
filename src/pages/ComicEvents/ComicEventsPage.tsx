@@ -87,10 +87,12 @@ export default function ComicEventsPage() {
       rating: rating ? Number(rating) : undefined, repeatConsumption: false,
       notes: issue.issueTitle || undefined, tags: [], genres: [], watchedWith: [], recommendedBy: [],
       metadata: {
+        series: issue.seriesTitle,
+        issueStart: Number.isFinite(Number(issue.issueNumber)) ? Number(issue.issueNumber) : 0,
         publisher: issue.publisher || selected?.publisher || '',
-        issueNumber: issue.issueNumber,
+        eventStartYear: issue.year || '',
+        issueLabel: issue.issueNumber,
         issueTitle: issue.issueTitle || '',
-        year: issue.year || '',
         comicEventId: issue.eventId,
         comicEventIssueId: issue.id,
         comicEventTitle: selected?.title || ''
