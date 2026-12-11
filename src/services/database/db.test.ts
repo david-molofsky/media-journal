@@ -57,6 +57,7 @@ describe('database migrations', () => {
       'author',
       'narrator',
       'series',
+      'source',
     ]);
     expect(migrated?.watchedWith).toEqual([]);
     expect(migrated?.recommendedBy).toEqual([]);
