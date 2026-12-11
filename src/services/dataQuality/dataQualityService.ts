@@ -38,12 +38,12 @@ const SOURCE_ALIASES: Record<string, string> = {
 function comparable(value: string): string {
   return value
     .normalize('NFKD')
-    .replace(/[\\u0300-\\u036f]/g, '')
+    .replace(/[\u0300-\u036f]/g, '')
     .toLocaleLowerCase()
     .replace(/&/g, 'and')
     .replace(/[^a-z0-9]+/g, ' ')
     .trim()
-    .replace(/\\s+/g, ' ');
+    .replace(/\s+/g, ' ');
 }
 
 function presentationScore(value: string): number {
@@ -56,7 +56,7 @@ function presentationScore(value: string): number {
 function normalizedTitle(value: string): string {
   let title = comparable(value);
   title = title.replace(/^(.+) (the|a|an)$/, '$2 $1');
-  return title.replace(/\\s+/g, '');
+  return title.replace(/\s+/g, '');
 }
 
 function consumptionScope(entry: MediaEntry): string {
@@ -96,8 +96,8 @@ function titlesLikelyMatch(left: string, right: string): boolean {
   const shortest = Math.min(left.length, right.length);
   if (shortest < 8 || Math.abs(left.length - right.length) > 1) return false;
 
-  const leftNumbers = left.match(/\\d+/g) ?? [];
-  const rightNumbers = right.match(/\\d+/g) ?? [];
+  const leftNumbers = left.match(/\d+/g) ?? [];
+  const rightNumbers = right.match(/\d+/g) ?? [];
   if (leftNumbers.join(',') !== rightNumbers.join(',')) return false;
 
   const distance = editDistance(left, right);
