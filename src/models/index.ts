@@ -25,3 +25,5 @@ export type {
   NewPodcastSubscriptionInput,
 } from './PodcastSubscription';
 export type { Reminder } from './Reminder';
+
+export type { ComicEvent, ComicEventIssue, ComicEventIssueKind } from './ComicEvent';
