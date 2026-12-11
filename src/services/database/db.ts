@@ -1543,7 +1543,6 @@ export class MediaJournalDatabase extends Dexie {
     });
 
     // Comic Event Reading Tracker: event containers and ordered issue records.
-    // Event issues remain separate from Media Journal entries until converted.
     this.version(35).stores({
       mediaEntries:
         'id, completedDate, mediaType, title, rating, completedYear, status, createdAt, [completedYear+mediaType], [completedDate+rating]',
@@ -1555,6 +1554,7 @@ export class MediaJournalDatabase extends Dexie {
       comicEvents: 'id, title, publisher, year',
       comicEventIssues: 'id, eventId, order, linkedEntryId, [eventId+order]',
     });
+
   }
 }
 
