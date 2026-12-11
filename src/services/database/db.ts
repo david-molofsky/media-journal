@@ -1554,7 +1554,6 @@ export class MediaJournalDatabase extends Dexie {
       comicEvents: 'id, title, publisher, year',
       comicEventIssues: 'id, eventId, order, linkedEntryId, [eventId+order]',
     });
-
   }
 }
 
