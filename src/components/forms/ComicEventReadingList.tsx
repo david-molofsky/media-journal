@@ -38,7 +38,7 @@ export function ComicEventReadingList({
     const linked = await db.mediaEntries.bulkGet(
       ordered.map((issue) => issue.linkedEntryId).filter((id): id is string => Boolean(id)),
     );
-    const entries = new Map(linked.filter((entry): entry is MediaEntry => Boolean(entry)).map((entry) => [entry.id, entry]));
+    const entries = new Map<string, MediaEntry>(linked.filter((entry): entry is MediaEntry => Boolean(entry)).map((entry) => [entry.id, entry] as const));
     return ordered.map((issue) => ({
       ...issue,
       status: issue.linkedEntryId ? entries.get(issue.linkedEntryId)?.status ?? 'wishlist' : 'wishlist',
