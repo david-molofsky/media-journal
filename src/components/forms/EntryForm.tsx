@@ -21,6 +21,7 @@ import MenuBookOutlinedIcon from '@mui/icons-material/MenuBookOutlined';
 import AutoStoriesOutlinedIcon from '@mui/icons-material/AutoStoriesOutlined';
 import CachedOutlinedIcon from '@mui/icons-material/CachedOutlined';
 import { db } from '@/services/database/db';
+import { ComicEventReadingList } from './ComicEventReadingList';
 import { previousConsumption } from '@/utils/repeatDetection';
 import { mediaEntrySchema, getMetadataSchema } from '@/services/validation/entrySchemas';
 import { getIssueDetails } from '@/services/metadata/comicVineService';
@@ -175,6 +176,9 @@ export function EntryForm({
   // 2026 — Longest Book backlog follow-up.
   const [pageCountApprox, setPageCountApprox] = useState(false);
   const Icon = getMediaTypeIcon(mediaType.icon);
+  const [comicEventId] = useState(() =>
+    String(initialValues?.metadata?.comicEventId ?? crypto.randomUUID()),
+  );
 
   // ISBN barcode scanning (Book/Audiobook/Comic only) — see
   // isbnScanSupport.ts. Availability is resolved asynchronously since
@@ -574,15 +578,31 @@ export function EntryForm({
     onDraftChange?.(getValues());
     draftChangedRef.current = false;
     try {
+      const isEvent =
+        mediaType.id === 'comic' && values.metadata?.comicSubtype === 'Event';
+      const savedMetadata: EntryMetadata = {
+        ...(metadataResult.data as EntryMetadata),
+        ...(isEvent ? { comicEventId } : {}),
+      };
       await onSubmit({
         ...values,
-        status: (mediaType.id === 'comic' && values.metadata?.comicSubtype === 'Event'
-          ? 'wishlist'
-          : (values.status ?? 'completed')) as EntryStatus,
+        status: (values.status ?? 'completed') as EntryStatus,
         tags: values.tags ?? [],
         mediaType: mediaType.id,
-        metadata: metadataResult.data as EntryMetadata,
+        metadata: savedMetadata,
       } as NewMediaEntryInput);
+      if (isEvent) {
+        const eventYear = Number(savedMetadata.eventStartYear);
+        await db.comicEvents.put({
+          id: comicEventId,
+          title: values.title.trim(),
+          publisher: String(savedMetadata.publisher ?? '') || undefined,
+          year: Number.isFinite(eventYear) && eventYear > 0 ? eventYear : undefined,
+          description: String(savedMetadata.overview ?? '') || undefined,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString(),
+        });
+      }
     } catch (error) {
       setSubmitError(
         error instanceof Error
@@ -1310,17 +1330,13 @@ export function EntryForm({
                           );
                         }
                         if (value === 'Event') {
-                          setValue('status', 'wishlist', { shouldDirty: true });
-                          setValue('completedDate', undefined as unknown as string, {
-                            shouldDirty: true,
-                          });
-                          setValue('startedDate', undefined as unknown as string, {
-                            shouldDirty: true,
-                          });
-                          setValue('rating', undefined as unknown as number, {
-                            shouldDirty: true,
-                          });
+                          setValue(
+                            'metadata.comicEventId' as 'metadata',
+                            comicEventId as unknown as EntryMetadata,
+                            { shouldDirty: true },
+                          );
                         }
+                        // Events use the same journal lifecycle as every other Comic.
                       }}
                       sx={{
                         gap: 1,
@@ -1410,6 +1426,14 @@ export function EntryForm({
                 return renderMetadataField(field);
               });
             })()}
+            {mediaType.id === 'comic' && isComicEvent && (
+              <ComicEventReadingList
+                eventId={comicEventId}
+                eventTitle={watch('title')}
+                publisher={String(watch('metadata.publisher' as 'metadata') ?? '')}
+                year={Number(watch('metadata.eventStartYear' as 'metadata')) || undefined}
+              />
+            )}
             {mediaType.id === 'comic' &&
               !isGraphicNovel &&
               !isComicEvent &&

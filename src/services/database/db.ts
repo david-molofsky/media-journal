@@ -5,6 +5,8 @@ import type {
   AppSettingRecord,
   EntryMetadata,
   PodcastSubscription,
+  ComicEvent,
+  ComicEventIssue,
 } from '@/models';
 import type { Reminder } from '@/models/Reminder';
 import { previousConsumption } from '@/utils/repeatDetection';
@@ -34,6 +36,8 @@ export class MediaJournalDatabase extends Dexie {
   appSettings!: EntityTable<AppSettingRecord, 'key'>;
   podcastSubscriptions!: EntityTable<PodcastSubscription, 'id'>;
   reminders!: EntityTable<Reminder, 'id'>;
+  comicEvents!: EntityTable<ComicEvent, 'id'>;
+  comicEventIssues!: EntityTable<ComicEventIssue, 'id'>;
 
   constructor() {
     super('MediaJournalDatabase');
@@ -1625,8 +1629,9 @@ export class MediaJournalDatabase extends Dexie {
         }
       });
 
-    // Version 37: now that v36 has copied Comic Event containers into the
-    // journal, remove the obsolete tracker tables in a separate schema step.
+    // Version 37: preserve the Event reading-list tables. Events are now
+    // ordinary Comic journal entries, but their ordered issue lists remain
+    // attached to those entries and must not be dropped.
     this.version(37).stores({
       mediaEntries:
         'id, completedDate, mediaType, title, rating, completedYear, status, createdAt, [completedYear+mediaType], [completedDate+rating]',
@@ -1635,8 +1640,24 @@ export class MediaJournalDatabase extends Dexie {
       inProgressEntries: null,
       podcastSubscriptions: 'id, feedUrl, createdAt',
       reminders: 'id, dueAt, entryId',
-      comicEvents: null,
-      comicEventIssues: null,
+      comicEvents: 'id, title, publisher, year',
+      comicEventIssues: 'id, eventId, order, linkedEntryId, [eventId+order]',
+    });
+
+    // Version 38: restore the Event tables for users who have already
+    // upgraded through v37, where the previous migration removed them.
+    // Existing journal entries remain untouched; the stores are recreated
+    // empty if their earlier records were already deleted by v37.
+    this.version(38).stores({
+      mediaEntries:
+        'id, completedDate, mediaType, title, rating, completedYear, status, createdAt, [completedYear+mediaType], [completedDate+rating]',
+      mediaTypes: 'id, enabled',
+      appSettings: 'key',
+      inProgressEntries: null,
+      podcastSubscriptions: 'id, feedUrl, createdAt',
+      reminders: 'id, dueAt, entryId',
+      comicEvents: 'id, title, publisher, year',
+      comicEventIssues: 'id, eventId, order, linkedEntryId, [eventId+order]',
     });
   }
 }

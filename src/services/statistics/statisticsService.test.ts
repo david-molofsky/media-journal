@@ -48,7 +48,7 @@ describe('statistics calculations', () => {
         storedEntry({ mediaType: 'comic', metadata: { comicSubtype: 'Event' } }),
         'season',
       ),
-    ).toBe(0);
+    ).toBe(1);
   });
 
   it('splits comma-separated people and de-duplicates a person within one entry', () => {
