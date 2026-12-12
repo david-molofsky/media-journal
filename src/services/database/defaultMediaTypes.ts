@@ -33,6 +33,7 @@ export const defaultMediaTypes: MediaType[] = [
     fields: [
       { key: 'author', label: 'Author', type: 'text', required: false },
       { key: 'series', label: 'Series', type: 'text', required: false },
+      { key: 'comicSubtype', label: 'Subtype', type: 'autocomplete', required: false, options: ['Issues', 'Event'] },
       { key: 'volume', label: 'Volume', type: 'text', required: false },
       {
         key: 'source',
