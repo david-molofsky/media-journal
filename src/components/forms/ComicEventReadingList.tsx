@@ -1,8 +1,7 @@
 import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
-  Alert, Box, Button, Chip, Divider, Dialog, DialogActions, DialogContent,
-  DialogTitle, IconButton, MenuItem, Paper, Stack, TextField, Typography,
+  Alert, Box, Button, Chip, Divider, IconButton, MenuItem, Paper, Stack, TextField, Typography,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
@@ -95,8 +94,7 @@ export function ComicEventReadingList({
   const setIssueStatus = async (issue: IssueWithStatus, status: 'in_progress' | 'completed') => {
     const stamp = now();
     const date = status === 'completed' ? today() : undefined;
-    let linkedEntryId = issue.linkedEntryId;
-    const linkedEntry = linkedEntryId ? await db.mediaEntries.get(linkedEntryId) : undefined;
+    const linkedEntry = issue.linkedEntryId ? await db.mediaEntries.get(issue.linkedEntryId) : undefined;
 
     if (linkedEntry) {
       await updateEntryStatus(linkedEntry.id, status, date);
@@ -131,7 +129,6 @@ export function ComicEventReadingList({
         createdAt: stamp,
         updatedAt: stamp,
       };
-      linkedEntryId = id;
       await db.transaction('rw', db.mediaEntries, db.comicEventIssues, async () => {
         await db.mediaEntries.add(entry);
         await db.comicEventIssues.update(issue.id, { linkedEntryId: id, updatedAt: stamp });
