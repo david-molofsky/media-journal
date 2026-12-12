@@ -580,7 +580,7 @@ export function EntryForm({
     try {
       const isEvent =
         mediaType.id === 'comic' && values.metadata?.comicSubtype === 'Event';
-      const savedMetadata = {
+      const savedMetadata: EntryMetadata = {
         ...(metadataResult.data as EntryMetadata),
         ...(isEvent ? { comicEventId } : {}),
       };
