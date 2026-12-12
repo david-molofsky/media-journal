@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
-  Alert, Box, Button, Chip, Divider, IconButton, MenuItem, Paper,
-  Stack, TextField, Typography,
+  Alert, Box, Button, Chip, Divider, Dialog, DialogActions, DialogContent,
+  DialogTitle, IconButton, MenuItem, Paper, Stack, TextField, Typography,
 } from '@mui/material';
 import AddIcon from '@mui/icons-material/Add';
 import ArrowDownwardIcon from '@mui/icons-material/ArrowDownward';
@@ -18,9 +18,10 @@ interface Props {
   eventId: string;
   publisher?: string;
   year?: number;
+  eventTitle: string;
 }
 
-export function ComicEventReadingList({ eventId, publisher, year }: Props) {
+export function ComicEventReadingList({ eventId, publisher, year, eventTitle }: Props) {
   const issues = useLiveQuery(
     () => db.comicEventIssues.where('eventId').equals(eventId).sortBy('order'),
     [eventId],
@@ -33,6 +34,9 @@ export function ComicEventReadingList({ eventId, publisher, year }: Props) {
   const [issueYear, setIssueYear] = useState(year ? String(year) : '');
   const [kind, setKind] = useState<ComicEventIssueKind>('main_event');
   const [showManual, setShowManual] = useState(false);
+  const [markingIssue, setMarkingIssue] = useState<ComicEventIssue | null>(null);
+  const [completedDate, setCompletedDate] = useState(new Date().toISOString().slice(0, 10));
+  const [rating, setRating] = useState('');
 
   const addIssues = async (rows: Array<{ seriesTitle: string; issueNumber: string }>) => {
     const stamp = now();
@@ -66,6 +70,50 @@ export function ComicEventReadingList({ eventId, publisher, year }: Props) {
     });
     setSeriesTitle(''); setIssueNumber(''); setIssueTitle('');
     setShowManual(false);
+  };
+
+  const saveAsCompletedEntry = async () => {
+    if (!markingIssue) return;
+    const issue = markingIssue;
+    const id = makeId();
+    const date = completedDate || new Date().toISOString().slice(0, 10);
+    const stamp = now();
+    const numericIssue = Number(issue.issueNumber);
+    const entry = {
+      id,
+      title: issue.seriesTitle,
+      mediaType: 'comic',
+      status: 'completed' as const,
+      completedDate: date,
+      completedYear: Number(date.slice(0, 4)),
+      rating: rating ? Number(rating) : undefined,
+      repeatConsumption: false,
+      notes: issue.issueTitle || undefined,
+      tags: [],
+      genres: [],
+      watchedWith: [],
+      recommendedBy: [],
+      metadata: {
+        comicSubtype: 'Issues',
+        series: issue.seriesTitle,
+        issueStart: Number.isFinite(numericIssue) ? numericIssue : 0,
+        publisher: issue.publisher || publisher || '',
+        eventStartYear: issue.year || year || '',
+        issueLabel: issue.issueNumber,
+        issueTitle: issue.issueTitle || '',
+        comicEventId: eventId,
+        comicEventIssueId: issue.id,
+        comicEventTitle: eventTitle,
+      },
+      createdAt: stamp,
+      updatedAt: stamp,
+    };
+    await db.transaction('rw', db.mediaEntries, db.comicEventIssues, async () => {
+      await db.mediaEntries.add(entry);
+      await db.comicEventIssues.update(issue.id, { linkedEntryId: id, updatedAt: stamp });
+    });
+    setMarkingIssue(null);
+    setRating('');
   };
 
   const move = async (issue: ComicEventIssue, direction: -1 | 1) => {
@@ -143,12 +191,31 @@ export function ComicEventReadingList({ eventId, publisher, year }: Props) {
               <TextField select size="small" value={issue.kind} onChange={(e) => void db.comicEventIssues.update(issue.id, { kind: e.target.value as ComicEventIssueKind, updatedAt: now() })} sx={{ width: 112 }}>
                 <MenuItem value="main_event">Main event</MenuItem><MenuItem value="tie_in">Tie-in</MenuItem>
               </TextField>
+              {!issue.linkedEntryId && <Button size="small" onClick={() => { setCompletedDate(new Date().toISOString().slice(0, 10)); setMarkingIssue(issue); }}>Read</Button>}
               {!issue.linkedEntryId && <IconButton size="small" aria-label="Remove comic" onClick={() => void db.comicEventIssues.delete(issue.id)}><DeleteOutlineIcon fontSize="small" /></IconButton>}
             </Stack>
             {index < issues.length - 1 && <Divider sx={{ mt: 1 }} />}
           </Box>
         ))}
       </Stack>
+      <Dialog open={Boolean(markingIssue)} onClose={() => setMarkingIssue(null)} fullWidth maxWidth="xs">
+        <DialogTitle>Mark comic as read</DialogTitle>
+        <DialogContent>
+          <Stack spacing={2} sx={{ pt: 1 }}>
+            {markingIssue && <Typography fontWeight={600}>{markingIssue.seriesTitle} #{markingIssue.issueNumber}</Typography>}
+            <Alert severity="info">This creates a normal completed Comic entry in your journal and links it to this event.</Alert>
+            <TextField label="Completion date" type="date" value={completedDate} onChange={(e) => setCompletedDate(e.target.value)} InputLabelProps={{ shrink: true }} />
+            <TextField select label="Rating (optional)" value={rating} onChange={(e) => setRating(e.target.value)}>
+              <MenuItem value="">Not rated</MenuItem>
+              {[1,1.5,2,2.5,3,3.5,4,4.5,5,5.5,6,6.5,7,7.5,8,8.5,9,9.5,10].map((value) => <MenuItem key={value} value={value}>{value}/10</MenuItem>)}
+            </TextField>
+          </Stack>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setMarkingIssue(null)}>Cancel</Button>
+          <Button onClick={() => void saveAsCompletedEntry()}>Create journal entry</Button>
+        </DialogActions>
+      </Dialog>
     </Paper>
   );
 }
