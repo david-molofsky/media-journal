@@ -1556,9 +1556,14 @@ export class MediaJournalDatabase extends Dexie {
         comicEventIssues: null,
       })
       .upgrade(async (tx) => {
-        const events = await tx.table('comicEvents').toArray() as {
-          id: string; title: string; publisher?: string; year?: number;
-          description?: string; createdAt: string; updatedAt: string;
+        const events = (await tx.table('comicEvents').toArray()) as {
+          id: string;
+          title: string;
+          publisher?: string;
+          year?: number;
+          description?: string;
+          createdAt: string;
+          updatedAt: string;
         }[];
         const existingEntries = await tx.table<MediaEntry>('mediaEntries').toArray();
         const existingIds = new Set(existingEntries.map((entry) => entry.id));
