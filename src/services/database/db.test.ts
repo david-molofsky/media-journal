@@ -18,7 +18,7 @@ describe('database migrations', () => {
     await db.delete();
   });
 
-  it('migrates Comic Event containers into Wishlist entries before dropping legacy tables', async () => {
+  it('migrates Comic Event containers into Wishlist entries while preserving reading-list tables', async () => {
     db.close();
     await Dexie.delete('MediaJournalDatabase');
 
@@ -49,7 +49,7 @@ describe('database migrations', () => {
     await db.open();
 
     const migrated = await db.mediaEntries.get('event-1');
-    expect(db.verno).toBe(37);
+    expect(db.verno).toBe(38);
     expect(migrated).toMatchObject({
       id: 'event-1',
       title: 'Secret Invasion',
@@ -64,8 +64,8 @@ describe('database migrations', () => {
       createdAt: '2026-12-01T09:00:00.000Z',
       updatedAt: '2026-12-02T09:00:00.000Z',
     });
-    expect(db.tables.map(({ name }) => name)).not.toContain('comicEvents');
-    expect(db.tables.map(({ name }) => name)).not.toContain('comicEventIssues');
+    expect(db.tables.map(({ name }) => name)).toContain('comicEvents');
+    expect(db.tables.map(({ name }) => name)).toContain('comicEventIssues');
   });
 
   it('upgrades version 29 entries with companion fields and dated repeat flags', async () => {
