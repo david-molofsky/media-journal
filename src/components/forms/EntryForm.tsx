@@ -1422,6 +1422,7 @@ export function EntryForm({
             {mediaType.id === 'comic' && isComicEvent && (
               <ComicEventReadingList
                 eventId={comicEventId}
+                eventTitle={watch('title')}
                 publisher={String(watch('metadata.publisher' as 'metadata') ?? '')}
                 year={Number(watch('metadata.eventStartYear' as 'metadata')) || undefined}
               />
