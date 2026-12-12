@@ -23,6 +23,7 @@ import { useMediaEntry } from '@/hooks/useMediaEntry';
 import { useMediaTypes } from '@/hooks/useMediaTypes';
 import { useTvTrackingMode } from '@/hooks/useTvTrackingMode';
 import { ShareEntrySheet } from '@/components/entry/ShareEntrySheet';
+import { ComicEventReadingList } from '@/components/forms/ComicEventReadingList';
 import { MarkFinishedDialog } from '@/components/entry/MarkFinishedDialog';
 import { NextInSeriesSection } from '@/components/entry/NextInSeriesSection';
 import { WishlistRecommendationsSection } from '@/components/entry/WishlistRecommendationsSection';
@@ -376,6 +377,19 @@ export default function EntryDetailPage() {
             </Button>
           </Stack>
         )}
+
+
+        {effectiveMediaType.id === 'comic' &&
+          entry.metadata.comicSubtype === 'Event' &&
+          typeof entry.metadata.comicEventId === 'string' && (
+            <ComicEventReadingList
+              mode="view"
+              eventId={entry.metadata.comicEventId}
+              eventTitle={entry.title}
+              publisher={String(entry.metadata.publisher ?? '')}
+              year={Number(entry.metadata.eventStartYear) || undefined}
+            />
+          )}
 
         {showOverview && (
           <>
