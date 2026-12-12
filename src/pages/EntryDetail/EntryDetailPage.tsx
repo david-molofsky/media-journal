@@ -378,7 +378,6 @@ export default function EntryDetailPage() {
           </Stack>
         )}
 
-
         {effectiveMediaType.id === 'comic' &&
           entry.metadata.comicSubtype === 'Event' &&
           typeof entry.metadata.comicEventId === 'string' && (
