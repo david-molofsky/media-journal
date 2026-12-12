@@ -47,11 +47,13 @@ describe('data quality analysis', () => {
       storedEntry({
         id: 'date-a',
         title: 'The Amazing Spider-Man',
+        mediaType: 'Book',
         completedDate: '2026-09-15',
       }),
       storedEntry({
         id: 'date-b',
         title: 'The Amazing Spidre-Man',
+        mediaType: 'Book',
         completedDate: '2026-09-16',
       }),
     ]);

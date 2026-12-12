@@ -125,7 +125,10 @@ function buildDefaultValues(
       genres: [],
       watchedWith: [],
       recommendedBy: [],
-      metadata: emptyMetadata(mediaType),
+      metadata: {
+        ...emptyMetadata(mediaType),
+        ...(mediaType.id === 'comic' ? { comicSubtype: 'Issues' } : {}),
+      },
     }
   );
 }
@@ -472,14 +475,6 @@ export function EntryForm({
       : 'Issues';
   const isGraphicNovel = comicSubtype === 'Graphic Novel';
   const isComicEvent = String(comicSubtype) === 'Event';
-  useEffect(() => {
-    if (mediaType.id === 'comic' && isComicEvent) {
-      setValue('status', 'wishlist', { shouldDirty: true });
-      setValue('completedDate', undefined as unknown as string, { shouldDirty: true });
-      setValue('startedDate', undefined as unknown as string, { shouldDirty: true });
-      setValue('rating', undefined as unknown as number, { shouldDirty: true });
-    }
-  }, [mediaType.id, isComicEvent, setValue]);
   const episodeStart = watch('metadata.episodeStart' as 'metadata');
   const episodeEnd = watch('metadata.episodeEnd' as 'metadata');
   // Poster only ever renders here, in Edit Entry — never in the Library
@@ -671,7 +666,41 @@ export function EntryForm({
       name={`metadata.${field.key}` as 'metadata'}
       control={control}
       render={({ field: controllerField, fieldState }) =>
-        field.type === 'autocomplete' ? (
+        field.key === 'comicSubtype' ? (
+          <Box>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+              {field.label}
+            </Typography>
+            <ToggleButtonGroup
+              exclusive
+              size="small"
+              value={
+                typeof controllerField.value === 'string'
+                  ? controllerField.value
+                  : 'Issues'
+              }
+              onChange={(_, value: string | null) => {
+                if (value !== null) controllerField.onChange(value);
+              }}
+              aria-label="Comic subtype"
+              sx={{
+                '& .MuiToggleButton-root': {
+                  textTransform: 'none',
+                  borderRadius: 2,
+                  px: 2,
+                  borderColor: 'rgba(242,140,40,.45)',
+                },
+                '& .Mui-selected': {
+                  color: '#f28c28 !important',
+                  backgroundColor: 'rgba(242,140,40,.12) !important',
+                },
+              }}
+            >
+              <ToggleButton value="Issues">Issues</ToggleButton>
+              <ToggleButton value="Event">Event</ToggleButton>
+            </ToggleButtonGroup>
+          </Box>
+        ) : field.type === 'autocomplete' ? (
           <AutocompleteField
             label={field.label}
             options={field.options ?? []}
@@ -1201,42 +1230,40 @@ export function EntryForm({
               as the Library status tabs — see chat, Sept 2026). Sits
               right below Title so it's the next thing filled in after
               naming the entry. */}
-          {!isComicEvent && (
-            <Controller
-              name="status"
-              control={control}
-              render={({ field }) => (
-                <ToggleButtonGroup
-                  value={field.value ?? 'completed'}
-                  exclusive
-                  onChange={(_, v) => {
-                    if (!v) return;
-                    field.onChange(v);
-                    // Clear completedDate when switching away from completed
-                    if (v !== 'completed')
-                      setValue('completedDate', undefined as unknown as string);
-                    // Restore today when switching back to completed
-                    if (v === 'completed') setValue('completedDate', todayIso());
-                    // In Progress needs a start date to place it on the
-                    // Timeline (it renders as running from start to today
-                    // — see TimelineChart) — default to today rather than
-                    // leaving it blank, without clobbering a date the
-                    // person already entered.
-                    if (v === 'in_progress' && !getValues('startedDate')) {
-                      setValue('startedDate', todayIso());
-                    }
-                  }}
-                  size="small"
-                  fullWidth
-                  aria-label="Entry status"
-                >
-                  <ToggleButton value="wishlist">★ Wishlist</ToggleButton>
-                  <ToggleButton value="in_progress">▶ In Progress</ToggleButton>
-                  <ToggleButton value="completed">✓ Completed</ToggleButton>
-                </ToggleButtonGroup>
-              )}
-            />
-          )}
+          <Controller
+            name="status"
+            control={control}
+            render={({ field }) => (
+              <ToggleButtonGroup
+                value={field.value ?? 'completed'}
+                exclusive
+                onChange={(_, v) => {
+                  if (!v) return;
+                  field.onChange(v);
+                  // Clear completedDate when switching away from completed
+                  if (v !== 'completed')
+                    setValue('completedDate', undefined as unknown as string);
+                  // Restore today when switching back to completed
+                  if (v === 'completed') setValue('completedDate', todayIso());
+                  // In Progress needs a start date to place it on the
+                  // Timeline (it renders as running from start to today
+                  // — see TimelineChart) — default to today rather than
+                  // leaving it blank, without clobbering a date the
+                  // person already entered.
+                  if (v === 'in_progress' && !getValues('startedDate')) {
+                    setValue('startedDate', todayIso());
+                  }
+                }}
+                size="small"
+                fullWidth
+                aria-label="Entry status"
+              >
+                <ToggleButton value="wishlist">★ Wishlist</ToggleButton>
+                <ToggleButton value="in_progress">▶ In Progress</ToggleButton>
+                <ToggleButton value="completed">✓ Completed</ToggleButton>
+              </ToggleButtonGroup>
+            )}
+          />
         </Stack>
 
         {mediaType.fields.length > 0 && (
@@ -1465,7 +1492,7 @@ export function EntryForm({
 
         {/* Dates — completedDate only shown for completed; startedDate
             shown for completed and in_progress; hidden for wishlist */}
-        {status !== 'wishlist' && !isComicEvent && (
+        {status !== 'wishlist' && (
           <Stack spacing={2}>
             <Typography variant="subtitle2" color="text.secondary">
               Dates
@@ -1525,7 +1552,7 @@ export function EntryForm({
           </Stack>
         )}
 
-        {(!status || status === 'completed') && !isComicEvent && (
+        {(!status || status === 'completed') && (
           <>
             <Divider />
 
