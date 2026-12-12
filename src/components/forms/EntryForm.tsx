@@ -176,8 +176,8 @@ export function EntryForm({
   // 2026 — Longest Book backlog follow-up.
   const [pageCountApprox, setPageCountApprox] = useState(false);
   const Icon = getMediaTypeIcon(mediaType.icon);
-  const [comicEventId] = useState(
-    () => String(initialValues?.metadata?.comicEventId ?? crypto.randomUUID()),
+  const [comicEventId] = useState(() =>
+    String(initialValues?.metadata?.comicEventId ?? crypto.randomUUID()),
   );
 
   // ISBN barcode scanning (Book/Audiobook/Comic only) — see
@@ -578,7 +578,8 @@ export function EntryForm({
     onDraftChange?.(getValues());
     draftChangedRef.current = false;
     try {
-      const isEvent = mediaType.id === 'comic' && values.metadata?.comicSubtype === 'Event';
+      const isEvent =
+        mediaType.id === 'comic' && values.metadata?.comicSubtype === 'Event';
       const savedMetadata = {
         ...(metadataResult.data as EntryMetadata),
         ...(isEvent ? { comicEventId } : {}),

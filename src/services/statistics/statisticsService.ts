@@ -993,9 +993,7 @@ export async function getRollingMonthlyBreakdown(
     db.mediaEntries.toArray(),
     getTvTrackingMode(),
   ]);
-  const completedOnly = allEntries.filter(
-    (e) => !e.status || e.status === 'completed',
-  );
+  const completedOnly = allEntries.filter((e) => !e.status || e.status === 'completed');
   const inWindow = completedOnly.filter((e) => {
     if (!e.completedDate) return false;
     const d = dayjs(e.completedDate);
