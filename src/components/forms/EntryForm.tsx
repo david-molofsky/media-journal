@@ -1328,8 +1328,14 @@ export function EntryForm({
                             { shouldDirty: true },
                           );
                         }
+                        if (value === 'Event') {
+                          setValue(
+                            'metadata.comicEventId' as 'metadata',
+                            comicEventId as unknown as EntryMetadata,
+                            { shouldDirty: true },
+                          );
+                        }
                         // Events use the same journal lifecycle as every other Comic.
-                        // Their reading list is stored separately against comicEventId.
                       }}
                       sx={{
                         gap: 1,
