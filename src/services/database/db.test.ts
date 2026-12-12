@@ -18,6 +18,56 @@ describe('database migrations', () => {
     await db.delete();
   });
 
+  it('migrates Comic Event containers into Wishlist entries before dropping legacy tables', async () => {
+    db.close();
+    await Dexie.delete('MediaJournalDatabase');
+
+    const legacy = new Dexie('MediaJournalDatabase');
+    legacy.version(35).stores({
+      ...VERSION_29_SCHEMA,
+      reminders: 'id, dueAt, entryId',
+      comicEvents: 'id, title, publisher, year',
+      comicEventIssues: 'id, eventId, order, linkedEntryId, [eventId+order]',
+    });
+    await legacy.open();
+    await legacy.table('comicEvents').add({
+      id: 'event-1',
+      title: 'Secret Invasion',
+      publisher: 'Marvel',
+      year: 2008,
+      description: 'A major Marvel crossover event.',
+      createdAt: '2026-12-01T09:00:00.000Z',
+      updatedAt: '2026-12-02T09:00:00.000Z',
+    });
+    await legacy.table('comicEventIssues').add({
+      id: 'event-issue-1',
+      eventId: 'event-1',
+      order: 1,
+    });
+    legacy.close();
+
+    await db.open();
+
+    const migrated = await db.mediaEntries.get('event-1');
+    expect(db.verno).toBe(37);
+    expect(migrated).toMatchObject({
+      id: 'event-1',
+      title: 'Secret Invasion',
+      mediaType: 'comic',
+      status: 'wishlist',
+      notes: 'A major Marvel crossover event.',
+      metadata: {
+        comicSubtype: 'Event',
+        publisher: 'Marvel',
+        eventStartYear: 2008,
+      },
+      createdAt: '2026-12-01T09:00:00.000Z',
+      updatedAt: '2026-12-02T09:00:00.000Z',
+    });
+    expect(db.tables.map(({ name }) => name)).not.toContain('comicEvents');
+    expect(db.tables.map(({ name }) => name)).not.toContain('comicEventIssues');
+  });
+
   it('upgrades version 29 entries with companion fields and dated repeat flags', async () => {
     db.close();
     await Dexie.delete('MediaJournalDatabase');
