@@ -146,9 +146,7 @@ async function entriesForYear(
     entries = await db.mediaEntries.toArray();
   }
   const completedOnly = entries.filter(
-    (entry) =>
-      (!entry.status || entry.status === 'completed') &&
-      entry.metadata.comicSubtype !== 'Event',
+    (entry) => !entry.status || entry.status === 'completed',
   );
   return applyStatsFilters(completedOnly, filters);
 }
@@ -175,7 +173,6 @@ export async function getTvTrackingMode(): Promise<TvTrackingMode> {
  * thing to revisit.
  */
 export function getEntryWeight(entry: MediaEntry, tvMode: TvTrackingMode): number {
-  if (entry.mediaType === 'comic' && entry.metadata.comicSubtype === 'Event') return 0;
   if (entry.mediaType === 'comic') {
     const { issueStart, issueEnd } = entry.metadata;
     if (
@@ -997,7 +994,7 @@ export async function getRollingMonthlyBreakdown(
     getTvTrackingMode(),
   ]);
   const completedOnly = allEntries.filter(
-    (e) => (!e.status || e.status === 'completed') && e.metadata.comicSubtype !== 'Event',
+    (e) => !e.status || e.status === 'completed',
   );
   const inWindow = completedOnly.filter((e) => {
     if (!e.completedDate) return false;
