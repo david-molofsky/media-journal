@@ -71,6 +71,22 @@ function titleKey(entry: MediaEntry): string {
 
 /** Levenshtein distance; used only for conservative, same-scope title comparisons. */
 function editDistance(left: string, right: string): number {
+  // Treat one adjacent transposition as a single typo (e.g. "spidre").
+  if (left.length === right.length) {
+    const mismatches: number[] = [];
+    for (let index = 0; index < left.length; index += 1) {
+      if (left[index] !== right[index]) mismatches.push(index);
+    }
+    if (
+      mismatches.length === 2 &&
+      mismatches[1] === mismatches[0]! + 1 &&
+      left[mismatches[0]!] === right[mismatches[1]!] &&
+      left[mismatches[1]!] === right[mismatches[0]!]
+    ) {
+      return 1;
+    }
+  }
+
   let previous = Array.from({ length: right.length + 1 }, (_, index) => index);
   for (let i = 1; i <= left.length; i += 1) {
     const current = [i];
