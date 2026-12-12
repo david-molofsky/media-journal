@@ -231,6 +231,8 @@ const comicMetadataSchema = z
     // a field the person never asked to fill in.
     isGraphicNovel: z.boolean().optional(),
     comicSubtype: z.enum(['Issues', 'Graphic Novel', 'Event']).optional(),
+    // Stable foreign key for the embedded Event reading list.
+    comicEventId: z.string().optional(),
     eventStartYear: z.coerce.number().int().min(1).optional(),
     eventEndYear: z.coerce.number().int().min(1).optional(),
     overview: z.string().optional(),
