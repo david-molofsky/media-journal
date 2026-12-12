@@ -1539,6 +1539,20 @@ export class MediaJournalDatabase extends Dexie {
       reminders: 'id, dueAt, entryId',
     });
 
+    // Version 35: the Comic Event tracker introduced these stores. Keep
+    // them in the schema while v36 migrates their records into mediaEntries.
+    this.version(35).stores({
+      mediaEntries:
+        'id, completedDate, mediaType, title, rating, completedYear, status, createdAt, [completedYear+mediaType], [completedDate+rating]',
+      mediaTypes: 'id, enabled',
+      appSettings: 'key',
+      inProgressEntries: null,
+      podcastSubscriptions: 'id, feedUrl, createdAt',
+      reminders: 'id, dueAt, entryId',
+      comicEvents: 'id, title, publisher, year',
+      comicEventIssues: 'id, eventId, order, linkedEntryId, [eventId+order]',
+    });
+
     // Comic Events become ordinary Comic journal entries. Existing event
     // containers are migrated into the Wishlist with their publisher/year
     // and description retained as normal Comic metadata. Individual issues
@@ -1552,8 +1566,8 @@ export class MediaJournalDatabase extends Dexie {
         inProgressEntries: null,
         podcastSubscriptions: 'id, feedUrl, createdAt',
         reminders: 'id, dueAt, entryId',
-        comicEvents: null,
-        comicEventIssues: null,
+        comicEvents: 'id, title, publisher, year',
+        comicEventIssues: 'id, eventId, order, linkedEntryId, [eventId+order]',
       })
       .upgrade(async (tx) => {
         const events = (await tx.table('comicEvents').toArray()) as {
@@ -1579,7 +1593,7 @@ export class MediaJournalDatabase extends Dexie {
             metadata: {
               comicSubtype: 'Event',
               publisher: event.publisher ?? '',
-              eventStartYear: event.year ?? '',
+              ...(event.year !== undefined ? { eventStartYear: event.year } : {}),
             },
             notes: event.description,
             tags: [],
@@ -1610,6 +1624,20 @@ export class MediaJournalDatabase extends Dexie {
           });
         }
       });
+
+    // Version 37: now that v36 has copied Comic Event containers into the
+    // journal, remove the obsolete tracker tables in a separate schema step.
+    this.version(37).stores({
+      mediaEntries:
+        'id, completedDate, mediaType, title, rating, completedYear, status, createdAt, [completedYear+mediaType], [completedDate+rating]',
+      mediaTypes: 'id, enabled',
+      appSettings: 'key',
+      inProgressEntries: null,
+      podcastSubscriptions: 'id, feedUrl, createdAt',
+      reminders: 'id, dueAt, entryId',
+      comicEvents: null,
+      comicEventIssues: null,
+    });
   }
 }
 
