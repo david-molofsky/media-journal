@@ -1599,7 +1599,7 @@ export class MediaJournalDatabase extends Dexie {
                 label: 'Subtype',
                 type: 'autocomplete',
                 required: false,
-                options: ['Issues', 'Event'],
+                options: ['Issues', 'Graphic Novel', 'Event'],
               },
             ],
           });
