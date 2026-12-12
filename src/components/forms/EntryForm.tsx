@@ -125,7 +125,10 @@ function buildDefaultValues(
       genres: [],
       watchedWith: [],
       recommendedBy: [],
-      metadata: emptyMetadata(mediaType),
+      metadata: {
+        ...emptyMetadata(mediaType),
+        ...(mediaType.id === 'comic' ? { comicSubtype: 'Issues' } : {}),
+      },
     }
   );
 }
@@ -671,7 +674,41 @@ export function EntryForm({
       name={`metadata.${field.key}` as 'metadata'}
       control={control}
       render={({ field: controllerField, fieldState }) =>
-        field.type === 'autocomplete' ? (
+        field.key === 'comicSubtype' ? (
+          <Box>
+            <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+              {field.label}
+            </Typography>
+            <ToggleButtonGroup
+              exclusive
+              size="small"
+              value={
+                typeof controllerField.value === 'string'
+                  ? controllerField.value
+                  : 'Issues'
+              }
+              onChange={(_, value: string | null) => {
+                if (value !== null) controllerField.onChange(value);
+              }}
+              aria-label="Comic subtype"
+              sx={{
+                '& .MuiToggleButton-root': {
+                  textTransform: 'none',
+                  borderRadius: 2,
+                  px: 2,
+                  borderColor: 'rgba(242,140,40,.45)',
+                },
+                '& .Mui-selected': {
+                  color: '#f28c28 !important',
+                  backgroundColor: 'rgba(242,140,40,.12) !important',
+                },
+              }}
+            >
+              <ToggleButton value="Issues">Issues</ToggleButton>
+              <ToggleButton value="Event">Event</ToggleButton>
+            </ToggleButtonGroup>
+          </Box>
+        ) : field.type === 'autocomplete' ? (
           <AutocompleteField
             label={field.label}
             options={field.options ?? []}
