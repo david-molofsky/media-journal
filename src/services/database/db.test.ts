@@ -102,7 +102,7 @@ describe('database migrations', () => {
     const migrated = await db.mediaEntries.get('entry-1');
     const audiobook = await db.mediaTypes.get('audiobook');
 
-    expect(db.verno).toBe(37);
+    expect(db.verno).toBe(38);
     expect(audiobook?.fields.map((field) => field.key)).toEqual([
       'author',
       'narrator',
