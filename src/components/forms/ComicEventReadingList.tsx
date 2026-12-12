@@ -54,9 +54,6 @@ export function ComicEventReadingList({
   const [issueYear, setIssueYear] = useState(year ? String(year) : '');
   const [kind, setKind] = useState<ComicEventIssueKind>('main_event');
   const [showManual, setShowManual] = useState(false);
-  const [markingIssue, setMarkingIssue] = useState<IssueWithStatus | null>(null);
-  const [completedDate, setCompletedDate] = useState(today());
-  const [rating, setRating] = useState('');
 
   const addIssues = async (rows: Array<{ seriesTitle: string; issueNumber: string }>) => {
     const stamp = now();
@@ -97,12 +94,12 @@ export function ComicEventReadingList({
 
   const setIssueStatus = async (issue: IssueWithStatus, status: 'in_progress' | 'completed') => {
     const stamp = now();
-    const date = status === 'completed' ? (completedDate || today()) : undefined;
+    const date = status === 'completed' ? today() : undefined;
     let linkedEntryId = issue.linkedEntryId;
     const linkedEntry = linkedEntryId ? await db.mediaEntries.get(linkedEntryId) : undefined;
 
     if (linkedEntry) {
-      await updateEntryStatus(linkedEntry.id, status, date, status === 'completed' && rating ? Number(rating) : undefined);
+      await updateEntryStatus(linkedEntry.id, status, date);
     } else {
       const id = makeId();
       const entry: MediaEntry = {
@@ -113,7 +110,6 @@ export function ComicEventReadingList({
         ...(status === 'completed'
           ? { completedDate: date, completedYear: Number((date ?? today()).slice(0, 4)), completedAt: stamp }
           : { startedDate: today() }),
-        ...(status === 'completed' && rating ? { rating: Number(rating) } : {}),
         repeatConsumption: false,
         notes: issue.issueTitle || undefined,
         tags: [],
@@ -141,8 +137,6 @@ export function ComicEventReadingList({
         await db.comicEventIssues.update(issue.id, { linkedEntryId: id, updatedAt: stamp });
       });
     }
-    setMarkingIssue(null);
-    setRating('');
   };
 
   const move = async (issue: ComicEventIssue, direction: -1 | 1) => {
@@ -245,13 +239,13 @@ export function ComicEventReadingList({
                   <Button size="small" fullWidth variant={issue.status === 'in_progress' ? 'contained' : 'outlined'}
                     color="warning" startIcon={<PlayArrowIcon />}
                     disabled={issue.status === 'in_progress'}
-                    onClick={() => { setCompletedDate(today()); setMarkingIssue(issue); setRating(''); }}>
+                    onClick={() => void setIssueStatus(issue, 'in_progress')}>
                     In Progress
                   </Button>
                   <Button size="small" fullWidth variant={issue.status === 'completed' ? 'contained' : 'outlined'}
                     color="success" startIcon={<CheckCircleOutlineIcon />}
                     disabled={issue.status === 'completed'}
-                    onClick={() => { setCompletedDate(today()); setMarkingIssue(issue); setRating(''); }}>
+                    onClick={() => void setIssueStatus(issue, 'completed')}>
                     Finished
                   </Button>
                 </Stack>
@@ -275,37 +269,6 @@ export function ComicEventReadingList({
         )}
       </Stack>
 
-      <Dialog open={Boolean(markingIssue)} onClose={() => setMarkingIssue(null)} fullWidth maxWidth="xs">
-        <DialogTitle>{markingIssue?.status === 'completed' ? 'Update reading status' : 'Update reading status'}</DialogTitle>
-        <DialogContent>
-          <Stack spacing={2} sx={{ pt: 1 }}>
-            {markingIssue && <Typography fontWeight={600}>{markingIssue.seriesTitle} #{markingIssue.issueNumber}</Typography>}
-            <Typography variant="body2" color="text.secondary">
-              Choose the status to apply to the linked Comic journal entry.
-            </Typography>
-            <TextField select label="Status" value={markingIssue?.status === 'completed' ? 'completed' : 'in_progress'}
-              onChange={(e) => setMarkingIssue((current) => current ? { ...current, status: e.target.value as EntryStatus } : current)}>
-              <MenuItem value="in_progress">In Progress</MenuItem>
-              <MenuItem value="completed">Finished</MenuItem>
-            </TextField>
-            {markingIssue?.status === 'completed' && (
-              <>
-                <TextField label="Completion date" type="date" value={completedDate} onChange={(e) => setCompletedDate(e.target.value)} InputLabelProps={{ shrink: true }} />
-                <TextField select label="Rating (optional)" value={rating} onChange={(e) => setRating(e.target.value)}>
-                  <MenuItem value="">Not rated</MenuItem>
-                  {[1,1.5,2,2.5,3,3.5,4,4.5,5,5.5,6,6.5,7,7.5,8,8.5,9,9.5,10].map((value) => <MenuItem key={value} value={value}>{value}/10</MenuItem>)}
-                </TextField>
-              </>
-            )}
-          </Stack>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setMarkingIssue(null)}>Cancel</Button>
-          <Button variant="contained" onClick={() => {
-            if (markingIssue) void setIssueStatus(markingIssue, markingIssue.status === 'completed' ? 'completed' : 'in_progress');
-          }}>Save status</Button>
-        </DialogActions>
-      </Dialog>
     </Paper>
   );
 }
