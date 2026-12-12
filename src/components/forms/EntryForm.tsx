@@ -475,14 +475,6 @@ export function EntryForm({
       : 'Issues';
   const isGraphicNovel = comicSubtype === 'Graphic Novel';
   const isComicEvent = String(comicSubtype) === 'Event';
-  useEffect(() => {
-    if (mediaType.id === 'comic' && isComicEvent) {
-      setValue('status', 'wishlist', { shouldDirty: true });
-      setValue('completedDate', undefined as unknown as string, { shouldDirty: true });
-      setValue('startedDate', undefined as unknown as string, { shouldDirty: true });
-      setValue('rating', undefined as unknown as number, { shouldDirty: true });
-    }
-  }, [mediaType.id, isComicEvent, setValue]);
   const episodeStart = watch('metadata.episodeStart' as 'metadata');
   const episodeEnd = watch('metadata.episodeEnd' as 'metadata');
   // Poster only ever renders here, in Edit Entry — never in the Library
@@ -1238,8 +1230,7 @@ export function EntryForm({
               as the Library status tabs — see chat, Sept 2026). Sits
               right below Title so it's the next thing filled in after
               naming the entry. */}
-          {!isComicEvent && (
-            <Controller
+          <Controller
               name="status"
               control={control}
               render={({ field }) => (
@@ -1273,7 +1264,6 @@ export function EntryForm({
                 </ToggleButtonGroup>
               )}
             />
-          )}
         </Stack>
 
         {mediaType.fields.length > 0 && (
@@ -1502,7 +1492,7 @@ export function EntryForm({
 
         {/* Dates — completedDate only shown for completed; startedDate
             shown for completed and in_progress; hidden for wishlist */}
-        {status !== 'wishlist' && !isComicEvent && (
+        {status !== 'wishlist' && (
           <Stack spacing={2}>
             <Typography variant="subtitle2" color="text.secondary">
               Dates
@@ -1562,7 +1552,7 @@ export function EntryForm({
           </Stack>
         )}
 
-        {(!status || status === 'completed') && !isComicEvent && (
+        {(!status || status === 'completed') && (
           <>
             <Divider />
 
