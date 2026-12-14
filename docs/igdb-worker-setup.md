@@ -30,8 +30,9 @@ to `ALLOWED_ORIGINS` before deploying.
 
 ## 3. Test
 
-Open the deployed Worker URL with `/search?q=zelda`. A successful response
-contains a `results` array and a `hasMore` flag. A browser request from an
-unapproved origin should be rejected.
+After deployment, test a search from the Media Journal Video Games entry form
+(e.g. `zelda`). A successful response contains a `results` array and a
+`hasMore` flag. Requests from unapproved browser origins should be rejected.
+The Worker URL is not intended to be used as a public browser-facing API.
 
 IGDB attribution is displayed in Media Journal's Video Games search field.
