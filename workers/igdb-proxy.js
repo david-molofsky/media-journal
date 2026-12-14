@@ -107,6 +107,7 @@ export default {
           'Client-ID': env.IGDB_CLIENT_ID,
           Authorization: `Bearer ${token}`,
           'Content-Type': 'text/plain',
+          Accept: 'application/json',
         },
         body,
       });
