@@ -424,7 +424,7 @@ export function MetadataSearch({
 
   const attribution =
     source === 'igdb'
-      ? 'Game metadata provided by IGDB.'
+      ? 'Powered by IGDB.'
       : source === 'tmdb'
       ? 'This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming availability data provided by JustWatch.'
       : source === 'comicvine'
