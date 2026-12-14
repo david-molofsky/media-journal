@@ -7,8 +7,6 @@
 import type { SearchResult } from './openLibraryService';
 
 const WORKER_BASE = 'https://media-journal-igdb-proxy.david-molofsky.workers.dev';
-const PAGE_SIZE = 15;
-
 interface IgdbCompany {
   developer?: boolean;
   publisher?: boolean;
