@@ -18,6 +18,7 @@ import {
 } from '@/services/metadata/tmdbService';
 import { searchSeries, searchSeriesPage } from '@/services/metadata/comicVineService';
 import { searchGoogleBooksPage } from '@/services/metadata/googleBooksService';
+import { searchGames, searchGamesPage } from '@/services/metadata/igdbService';
 import { hasMetadataSearch } from '@/utils/metadataSearchSupport';
 import type { SearchResult } from '@/services/metadata/openLibraryService';
 
@@ -62,7 +63,7 @@ interface MetadataSearchProps {
   helperText?: string;
 }
 
-type Source = 'openlibrary' | 'tmdb' | 'comicvine' | null;
+type Source = 'openlibrary' | 'tmdb' | 'comicvine' | 'igdb' | null;
 
 /** Sentinel id for the non-selectable footer row appended to `options`
  * while a further page is loading, or once every page has been
@@ -92,6 +93,7 @@ function getSourceIdKey(mediaTypeId: string): string | null {
 
 function getSource(mediaTypeId: string): Source {
   if (!hasMetadataSearch(mediaTypeId)) return null;
+  if (mediaTypeId === 'game') return 'igdb';
   if (mediaTypeId === 'book' || mediaTypeId === 'audiobook') return 'openlibrary';
   if (mediaTypeId === 'comic') return 'comicvine';
   return 'tmdb'; // film or tv — the only other types hasMetadataSearch allows
@@ -251,6 +253,8 @@ export function MetadataSearch({
           results = await searchTV(value);
         } else if (mediaTypeId === 'comic') {
           results = await searchSeries(value);
+        } else if (mediaTypeId === 'game') {
+          results = await searchGames(value);
         } else {
           results = [];
         }
@@ -273,6 +277,8 @@ export function MetadataSearch({
         if (requestIdRef.current !== requestId) return;
         if (err instanceof OpenLibraryTimeoutError) {
           setSearchError("Open Library isn't responding — try again in a moment.");
+        } else if (mediaTypeId === 'game') {
+          setSearchError("IGDB isn't responding — try again in a moment.");
         }
         setOptions([]);
         // Even a failed primary search still leaves a fallback worth
@@ -336,6 +342,8 @@ export function MetadataSearch({
           page = await searchTVPage(titleValue, cursorRef.current);
         } else if (mediaTypeId === 'comic') {
           page = await searchSeriesPage(titleValue, cursorRef.current);
+        } else if (mediaTypeId === 'game') {
+          page = await searchGamesPage(titleValue, cursorRef.current);
         }
         if (requestIdRef.current !== requestId) return; // superseded — drop it
 
@@ -415,7 +423,9 @@ export function MetadataSearch({
   if (!source) return null;
 
   const attribution =
-    source === 'tmdb'
+    source === 'igdb'
+      ? 'Game metadata provided by IGDB.'
+      : source === 'tmdb'
       ? 'This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming availability data provided by JustWatch.'
       : source === 'comicvine'
         ? usedGoogleBooksFallback
@@ -478,7 +488,9 @@ export function MetadataSearch({
             placeholder={
               source === 'openlibrary'
                 ? 'Search Open Library…'
-                : source === 'comicvine'
+                : source === 'igdb'
+                  ? 'Search IGDB for a video game…'
+                  : source === 'comicvine'
                   ? 'Search ComicVine for a series…'
                   : mediaTypeId === 'film'
                     ? 'Search TMDB for a film…'
