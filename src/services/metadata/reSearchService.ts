@@ -8,8 +8,8 @@ import { hasMetadataSearch } from '@/utils/metadataSearchSupport';
 /**
  * "Re-search" (Edit Entry, see chat Aug 2026) re-uses the exact same
  * per-type search + detail-fetch calls MetadataSearch.tsx uses on
- * manual selection, so it's only available for the same five types
- * that have a search source at all: book, audiobook, film, tv, comic.
+ * manual selection, so it's only available for types with a metadata
+ * search source: book, audiobook, film, tv, comic and game.
  */
 export const hasReSearch = hasMetadataSearch;
 
