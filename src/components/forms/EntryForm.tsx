@@ -646,7 +646,20 @@ export function EntryForm({
     }
     setPageCountApprox(approxFlag === 'true');
     setIssueFetchError(null);
+    const existingMetadata = getValues('metadata') as Record<string, unknown>;
     for (const [key, value] of Object.entries(restFields)) {
+      // IGDB is an optional lookup on the existing Video Games form.
+      // Keep anything the user has already entered, while always updating
+      // the IGDB id so the stored source reference matches the selected game.
+      if (
+        mediaType.id === 'game' &&
+        key !== 'igdbId' &&
+        existingMetadata[key] !== undefined &&
+        existingMetadata[key] !== null &&
+        existingMetadata[key] !== ''
+      ) {
+        continue;
+      }
       // Bug fix: every auto-filled field was being run through
       // toTitleCase and written as a string, including `runtime`
       // (needs to be a number per entrySchemas.ts — writing it as a
