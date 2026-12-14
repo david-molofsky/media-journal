@@ -56,21 +56,29 @@ export async function reSearchEntry(
 
   if (mediaTypeId === 'game') {
     const results = await searchGames(title);
-    const top = results.find((result) => result.id === String(metadata.igdbId ?? '')) ?? results[0];
+    const top =
+      results.find((result) => result.id === String(metadata.igdbId ?? '')) ?? results[0];
     return top ? { title: top.title, fields: top.fields, genres: top.genres } : null;
   }
 
   if (mediaTypeId === 'comic') {
     const seriesKey = Object.entries(roles).find(([, role]) => role === 'series')?.[0];
-    const seriesValue = seriesKey ? (metadata[seriesKey] as string | undefined) : undefined;
+    const seriesValue = seriesKey
+      ? (metadata[seriesKey] as string | undefined)
+      : undefined;
     const results = await searchSeries(seriesValue || title);
     const top = results[0];
     if (!top) return null;
 
     const volumeId = top.fields.comicVineVolumeId;
-    const unitStartKey = Object.entries(roles).find(([, role]) => role === 'unitStart')?.[0];
+    const unitStartKey = Object.entries(roles).find(
+      ([, role]) => role === 'unitStart',
+    )?.[0];
     const issueNumber = unitStartKey ? metadata[unitStartKey] : undefined;
-    if (volumeId && (typeof issueNumber === 'number' || typeof issueNumber === 'string')) {
+    if (
+      volumeId &&
+      (typeof issueNumber === 'number' || typeof issueNumber === 'string')
+    ) {
       const issueDetail = await getIssueDetails(volumeId, String(issueNumber));
       return { title: top.title, fields: { ...top.fields, ...issueDetail.fields } };
     }

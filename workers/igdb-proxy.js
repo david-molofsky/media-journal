@@ -26,7 +26,7 @@ function corsHeaders(origin) {
     'Access-Control-Allow-Methods': 'GET, OPTIONS',
     'Access-Control-Allow-Headers': 'Content-Type',
     'Access-Control-Max-Age': '86400',
-    'Vary': 'Origin',
+    Vary: 'Origin',
   };
 }
 
@@ -81,7 +81,11 @@ export default {
     const query = (url.searchParams.get('q') || '').trim();
     const offset = Number.parseInt(url.searchParams.get('offset') || '0', 10);
     if (query.length < 2 || query.length > 100) {
-      return json({ error: 'Search query must be between 2 and 100 characters.' }, 400, origin);
+      return json(
+        { error: 'Search query must be between 2 and 100 characters.' },
+        400,
+        origin,
+      );
     }
     if (!Number.isInteger(offset) || offset < 0 || offset > 500) {
       return json({ error: 'Invalid search offset.' }, 400, origin);

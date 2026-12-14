@@ -19,10 +19,10 @@ them to Vite environment variables, the frontend, or this repository.
 3. Add these encrypted secrets in Worker Settings > Variables and Secrets:
    - `IGDB_CLIENT_ID`
    - `IGDB_CLIENT_SECRET`
-5. Deploy the Worker.
-6. Configure Cloudflare rate limiting for the `/search` route to reduce abuse
+4. Deploy the Worker.
+5. Configure Cloudflare rate limiting for the `/search` route to reduce abuse
    of the public proxy endpoint.
-7. Confirm its URL is
+6. Confirm its URL is
    `https://media-journal-igdb-proxy.david-molofsky.workers.dev`, or update
    `WORKER_BASE` in `src/services/metadata/igdbService.ts` if Cloudflare
    assigns a different subdomain.

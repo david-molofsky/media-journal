@@ -54,7 +54,9 @@ function mapGame(game: IgdbGame): SearchResult {
     fields.gameMode = game.game_modes.map((mode) => mode.name).join(', ');
   }
   if (game.first_release_date) {
-    fields.releaseYear = String(new Date(game.first_release_date * 1000).getUTCFullYear());
+    fields.releaseYear = String(
+      new Date(game.first_release_date * 1000).getUTCFullYear(),
+    );
   }
   if (game.cover?.image_id) {
     fields.coverImagePath = `https://images.igdb.com/igdb/image/upload/t_cover_big/${game.cover.image_id}.jpg`;
@@ -63,7 +65,10 @@ function mapGame(game: IgdbGame): SearchResult {
   const year = game.first_release_date
     ? new Date(game.first_release_date * 1000).getUTCFullYear()
     : undefined;
-  const platforms = game.platforms?.map((platform) => platform.name).slice(0, 3).join(', ');
+  const platforms = game.platforms
+    ?.map((platform) => platform.name)
+    .slice(0, 3)
+    .join(', ');
   const subtitle = [year, platforms].filter(Boolean).join(' · ');
 
   return {
