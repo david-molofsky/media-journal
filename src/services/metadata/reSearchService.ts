@@ -1,6 +1,7 @@
 import { searchBooks } from './openLibraryService';
 import { searchFilms, getFilmDetails, searchTV, getTVDetails } from './tmdbService';
 import { searchSeries, getIssueDetails } from './comicVineService';
+import { searchGames } from './igdbService';
 import { fieldRolesFor } from '@/utils/entryConversion';
 import { hasMetadataSearch } from '@/utils/metadataSearchSupport';
 
@@ -17,6 +18,7 @@ export const hasReSearch = hasMetadataSearch;
 export function reSearchSourceLabel(mediaTypeId: string): string {
   if (mediaTypeId === 'book' || mediaTypeId === 'audiobook') return 'Open Library';
   if (mediaTypeId === 'comic') return 'ComicVine';
+  if (mediaTypeId === 'game') return 'IGDB';
   return 'TMDB';
 }
 
@@ -51,6 +53,12 @@ export async function reSearchEntry(
   const roles = fieldRolesFor(mediaTypeId);
   const creatorKey = Object.entries(roles).find(([, role]) => role === 'creator')?.[0];
   const creatorValue = creatorKey ? metadata[creatorKey] : undefined;
+
+  if (mediaTypeId === 'game') {
+    const results = await searchGames(title);
+    const top = results.find((result) => result.id === String(metadata.igdbId ?? '')) ?? results[0];
+    return top ? { title: top.title, fields: top.fields, genres: top.genres } : null;
+  }
 
   if (mediaTypeId === 'comic') {
     const seriesKey = Object.entries(roles).find(([, role]) => role === 'series')?.[0];
