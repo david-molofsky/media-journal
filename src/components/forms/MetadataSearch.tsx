@@ -7,7 +7,11 @@ import Box from '@mui/material/Box';
 import Stack from '@mui/material/Stack';
 import SearchIcon from '@mui/icons-material/Search';
 import InputAdornment from '@mui/material/InputAdornment';
-import { searchBooks, searchBooksPage, OpenLibraryTimeoutError } from '@/services/metadata/openLibraryService';
+import {
+  searchBooks,
+  searchBooksPage,
+  OpenLibraryTimeoutError,
+} from '@/services/metadata/openLibraryService';
 import {
   searchFilms,
   searchFilmsPage,
@@ -18,6 +22,7 @@ import {
 } from '@/services/metadata/tmdbService';
 import { searchSeries, searchSeriesPage } from '@/services/metadata/comicVineService';
 import { searchGoogleBooksPage } from '@/services/metadata/googleBooksService';
+import { searchGames, searchGamesPage } from '@/services/metadata/igdbService';
 import { hasMetadataSearch } from '@/utils/metadataSearchSupport';
 import type { SearchResult } from '@/services/metadata/openLibraryService';
 
@@ -62,7 +67,7 @@ interface MetadataSearchProps {
   helperText?: string;
 }
 
-type Source = 'openlibrary' | 'tmdb' | 'comicvine' | null;
+type Source = 'openlibrary' | 'tmdb' | 'comicvine' | 'igdb' | null;
 
 /** Sentinel id for the non-selectable footer row appended to `options`
  * while a further page is loading, or once every page has been
@@ -92,6 +97,7 @@ function getSourceIdKey(mediaTypeId: string): string | null {
 
 function getSource(mediaTypeId: string): Source {
   if (!hasMetadataSearch(mediaTypeId)) return null;
+  if (mediaTypeId === 'game') return 'igdb';
   if (mediaTypeId === 'book' || mediaTypeId === 'audiobook') return 'openlibrary';
   if (mediaTypeId === 'comic') return 'comicvine';
   return 'tmdb'; // film or tv — the only other types hasMetadataSearch allows
@@ -125,7 +131,8 @@ async function fetchDetails(
   // search returns series + publisher directly, with credits/cover
   // date/cover image deferred to a separate "Fetch issue details" step
   // in EntryForm once an issue number is known (see comicVineService.ts).
-  if (Object.keys(result.fields).length > 0) return { fields: result.fields, genres: result.genres };
+  if (Object.keys(result.fields).length > 0)
+    return { fields: result.fields, genres: result.genres };
   // TMDB results need a second call to get director/cast/creator/genres.
   if (mediaTypeId === 'film') return getFilmDetails(result.id);
   if (mediaTypeId === 'tv') return getTVDetails(result.id);
@@ -251,6 +258,8 @@ export function MetadataSearch({
           results = await searchTV(value);
         } else if (mediaTypeId === 'comic') {
           results = await searchSeries(value);
+        } else if (mediaTypeId === 'game') {
+          results = await searchGames(value);
         } else {
           results = [];
         }
@@ -273,6 +282,8 @@ export function MetadataSearch({
         if (requestIdRef.current !== requestId) return;
         if (err instanceof OpenLibraryTimeoutError) {
           setSearchError("Open Library isn't responding — try again in a moment.");
+        } else if (mediaTypeId === 'game') {
+          setSearchError("IGDB isn't responding — try again in a moment.");
         }
         setOptions([]);
         // Even a failed primary search still leaves a fallback worth
@@ -336,6 +347,8 @@ export function MetadataSearch({
           page = await searchTVPage(titleValue, cursorRef.current);
         } else if (mediaTypeId === 'comic') {
           page = await searchSeriesPage(titleValue, cursorRef.current);
+        } else if (mediaTypeId === 'game') {
+          page = await searchGamesPage(titleValue, cursorRef.current);
         }
         if (requestIdRef.current !== requestId) return; // superseded — drop it
 
@@ -365,7 +378,11 @@ export function MetadataSearch({
         }
       } else {
         // Already pivoted — keep paging Google Books.
-        const gbPage = await searchGoogleBooksPage(titleValue, authorFilter, googleBooksCursorRef.current);
+        const gbPage = await searchGoogleBooksPage(
+          titleValue,
+          authorFilter,
+          googleBooksCursorRef.current,
+        );
         if (requestIdRef.current !== requestId) return;
         googleBooksCursorRef.current += gbPage.results.length;
         if (gbPage.results.length > 0) setUsedGoogleBooksFallback(true);
@@ -382,7 +399,16 @@ export function MetadataSearch({
     } finally {
       if (requestIdRef.current === requestId) setLoadingMore(false);
     }
-  }, [hasMore, loadingMore, searching, fetching, titleValue, mediaTypeId, authorFilter, fallbackApplicable]);
+  }, [
+    hasMore,
+    loadingMore,
+    searching,
+    fetching,
+    titleValue,
+    mediaTypeId,
+    authorFilter,
+    fallbackApplicable,
+  ]);
 
   const handleListboxScroll = useCallback(
     (event: React.UIEvent<HTMLUListElement>) => {
@@ -394,7 +420,10 @@ export function MetadataSearch({
     [handleLoadMore],
   );
 
-  const handleChange = async (_: React.SyntheticEvent, value: SearchResult | string | null) => {
+  const handleChange = async (
+    _: React.SyntheticEvent,
+    value: SearchResult | string | null,
+  ) => {
     if (!value || typeof value === 'string' || isSentinel(value)) return;
     requestIdRef.current += 1; // invalidate any still-pending search/load-more
     setFetching(true);
@@ -406,7 +435,11 @@ export function MetadataSearch({
       setHasMore(false);
     } catch {
       // If the details fetch fails, still fill what we have.
-      onFill(value.title, idKey ? { ...value.fields, [idKey]: value.id } : value.fields, value.genres);
+      onFill(
+        value.title,
+        idKey ? { ...value.fields, [idKey]: value.id } : value.fields,
+        value.genres,
+      );
     } finally {
       setFetching(false);
     }
@@ -415,15 +448,17 @@ export function MetadataSearch({
   if (!source) return null;
 
   const attribution =
-    source === 'tmdb'
-      ? 'This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming availability data provided by JustWatch.'
-      : source === 'comicvine'
-        ? usedGoogleBooksFallback
-          ? 'Data provided by ComicVine and Google Books. Search a series first, then use Fetch issue details for credits.'
-          : 'Data provided by ComicVine. Search a series first, then use Fetch issue details for credits.'
-        : usedGoogleBooksFallback
-          ? 'Search powered by Open Library and Google Books.'
-          : 'Search powered by Open Library.';
+    source === 'igdb'
+      ? 'Powered by IGDB.'
+      : source === 'tmdb'
+        ? 'This product uses the TMDB API but is not endorsed or certified by TMDB. Streaming availability data provided by JustWatch.'
+        : source === 'comicvine'
+          ? usedGoogleBooksFallback
+            ? 'Data provided by ComicVine and Google Books. Search a series first, then use Fetch issue details for credits.'
+            : 'Data provided by ComicVine. Search a series first, then use Fetch issue details for credits.'
+          : usedGoogleBooksFallback
+            ? 'Search powered by Open Library and Google Books.'
+            : 'Search powered by Open Library.';
 
   // The loading/end-of-results footer is appended as a non-selectable
   // "option" rather than rendered outside the Autocomplete, since MUI
@@ -450,10 +485,14 @@ export function MetadataSearch({
           searchError
             ? searchError
             : titleValue.trim()
-              ? searching ? 'Searching…' : 'No results found — this will be used as the title as typed'
+              ? searching
+                ? 'Searching…'
+                : 'No results found — this will be used as the title as typed'
               : 'Type to search'
         }
-        getOptionLabel={(option) => (typeof option === 'string' ? option : isSentinel(option) ? '' : option.title)}
+        getOptionLabel={(option) =>
+          typeof option === 'string' ? option : isSentinel(option) ? '' : option.title
+        }
         isOptionEqualToValue={(a, b) => a.id === b.id}
         getOptionDisabled={(option) => isSentinel(option)}
         filterOptions={(x) => x} // server-side filtering only
@@ -478,11 +517,13 @@ export function MetadataSearch({
             placeholder={
               source === 'openlibrary'
                 ? 'Search Open Library…'
-                : source === 'comicvine'
-                  ? 'Search ComicVine for a series…'
-                  : mediaTypeId === 'film'
-                    ? 'Search TMDB for a film…'
-                    : 'Search TMDB for a TV show…'
+                : source === 'igdb'
+                  ? 'Search IGDB for a video game…'
+                  : source === 'comicvine'
+                    ? 'Search ComicVine for a series…'
+                    : mediaTypeId === 'film'
+                      ? 'Search TMDB for a film…'
+                      : 'Search TMDB for a TV show…'
             }
             slotProps={{
               input: {
@@ -564,7 +605,11 @@ export function MetadataSearch({
           }
         />
       )}
-      <Typography variant="caption" color="text.disabled" sx={{ mt: 0.5, display: 'block' }}>
+      <Typography
+        variant="caption"
+        color="text.disabled"
+        sx={{ mt: 0.5, display: 'block' }}
+      >
         {attribution}
       </Typography>
     </Box>

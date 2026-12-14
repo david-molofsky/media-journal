@@ -1,14 +1,15 @@
 import { searchBooks } from './openLibraryService';
 import { searchFilms, getFilmDetails, searchTV, getTVDetails } from './tmdbService';
 import { searchSeries, getIssueDetails } from './comicVineService';
+import { searchGames } from './igdbService';
 import { fieldRolesFor } from '@/utils/entryConversion';
 import { hasMetadataSearch } from '@/utils/metadataSearchSupport';
 
 /**
  * "Re-search" (Edit Entry, see chat Aug 2026) re-uses the exact same
  * per-type search + detail-fetch calls MetadataSearch.tsx uses on
- * manual selection, so it's only available for the same five types
- * that have a search source at all: book, audiobook, film, tv, comic.
+ * manual selection, so it's only available for types with a metadata
+ * search source: book, audiobook, film, tv, comic and game.
  */
 export const hasReSearch = hasMetadataSearch;
 
@@ -17,6 +18,7 @@ export const hasReSearch = hasMetadataSearch;
 export function reSearchSourceLabel(mediaTypeId: string): string {
   if (mediaTypeId === 'book' || mediaTypeId === 'audiobook') return 'Open Library';
   if (mediaTypeId === 'comic') return 'ComicVine';
+  if (mediaTypeId === 'game') return 'IGDB';
   return 'TMDB';
 }
 
@@ -52,17 +54,31 @@ export async function reSearchEntry(
   const creatorKey = Object.entries(roles).find(([, role]) => role === 'creator')?.[0];
   const creatorValue = creatorKey ? metadata[creatorKey] : undefined;
 
+  if (mediaTypeId === 'game') {
+    const results = await searchGames(title);
+    const top =
+      results.find((result) => result.id === String(metadata.igdbId ?? '')) ?? results[0];
+    return top ? { title: top.title, fields: top.fields, genres: top.genres } : null;
+  }
+
   if (mediaTypeId === 'comic') {
     const seriesKey = Object.entries(roles).find(([, role]) => role === 'series')?.[0];
-    const seriesValue = seriesKey ? (metadata[seriesKey] as string | undefined) : undefined;
+    const seriesValue = seriesKey
+      ? (metadata[seriesKey] as string | undefined)
+      : undefined;
     const results = await searchSeries(seriesValue || title);
     const top = results[0];
     if (!top) return null;
 
     const volumeId = top.fields.comicVineVolumeId;
-    const unitStartKey = Object.entries(roles).find(([, role]) => role === 'unitStart')?.[0];
+    const unitStartKey = Object.entries(roles).find(
+      ([, role]) => role === 'unitStart',
+    )?.[0];
     const issueNumber = unitStartKey ? metadata[unitStartKey] : undefined;
-    if (volumeId && (typeof issueNumber === 'number' || typeof issueNumber === 'string')) {
+    if (
+      volumeId &&
+      (typeof issueNumber === 'number' || typeof issueNumber === 'string')
+    ) {
       const issueDetail = await getIssueDetails(volumeId, String(issueNumber));
       return { title: top.title, fields: { ...top.fields, ...issueDetail.fields } };
     }
