@@ -8,8 +8,9 @@ them to Vite environment variables, the frontend, or this repository.
 
 1. Create or use a Twitch developer application at https://dev.twitch.tv/console/apps.
 2. Copy its Client ID and generate a Client Secret.
-3. Use the client-credentials OAuth flow. IGDB access is provided through
-   Twitch authentication.
+3. Ensure the Twitch account has two-factor authentication enabled.
+4. Set the application type to Confidential and use the client-credentials
+   OAuth flow. IGDB access is provided through Twitch authentication.
 
 ## 2. Deploy the Worker
 
@@ -18,8 +19,10 @@ them to Vite environment variables, the frontend, or this repository.
 3. Add these encrypted secrets in Worker Settings > Variables and Secrets:
    - `IGDB_CLIENT_ID`
    - `IGDB_CLIENT_SECRET`
-4. Deploy the Worker.
-5. Confirm its URL is
+5. Deploy the Worker.
+6. Configure Cloudflare rate limiting for the `/search` route to reduce abuse
+   of the public proxy endpoint.
+7. Confirm its URL is
    `https://media-journal-igdb-proxy.david-molofsky.workers.dev`, or update
    `WORKER_BASE` in `src/services/metadata/igdbService.ts` if Cloudflare
    assigns a different subdomain.
@@ -36,3 +39,6 @@ After deployment, test a search from the Media Journal Video Games entry form
 The Worker URL is not intended to be used as a public browser-facing API.
 
 IGDB attribution is displayed in Media Journal's Video Games search field.
+The IGDB API is free. If Media Journal becomes a monetized/commercial product,
+contact IGDB about its partner programme at partner@igdb.com and confirm the
+app's attribution arrangement.
