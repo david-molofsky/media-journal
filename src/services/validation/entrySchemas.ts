@@ -343,6 +343,8 @@ const gameMetadataSchema = z.object({
   completionPercent: z.coerce.number().min(0).max(100).optional(),
   achievementsEarned: z.coerce.number().min(0).optional(),
   achievementsTotal: z.coerce.number().min(0).optional(),
+  // IGDB source id is retained so entries can be re-searched against the same provider.
+  igdbId: z.string().optional(),
   // Cover image / poster — BUG FIX (see chat, Aug 2026, "don't remove
   // images if they're already there"): every other media type declares
   // these (see matching comment on filmMetadataSchema/bookMetadataSchema),
