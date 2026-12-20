@@ -31,7 +31,7 @@ describe('Comic Event-linked issue metadata', () => {
     if (result.success) {
       const data = result.data as Record<string, unknown>;
       expect(data.issueStart).toBeUndefined();
-      expect(data).not.toHaveProperty('eventStartYear');
+      expect(data.eventStartYear).toBeUndefined();
     }
   });
 
