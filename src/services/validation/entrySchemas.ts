@@ -189,7 +189,13 @@ const tvMetadataSchema = z.object({
 const comicMetadataSchema = z
   .object({
     series: z.string().optional(),
-    issueStart: z.coerce.number().min(1, 'Issue start must be at least 1').optional(),
+    // Event-linked entries can legitimately have no numeric issue number.
+    // Older tracker records stored that blank value as 0; normalise it to
+    // undefined so editing those entries does not fail validation.
+    issueStart: z.preprocess(
+      (value) => (value === '' || value === 0 || value === '0' ? undefined : value),
+      z.coerce.number().min(1, 'Issue start must be at least 1').optional(),
+    ),
     issueEnd: z.coerce.number().optional(),
     source: z.string().optional(),
     // Free-text, manual-only field — deliberately not part of the
@@ -233,8 +239,16 @@ const comicMetadataSchema = z
     comicSubtype: z.enum(['Issues', 'Graphic Novel', 'Event']).optional(),
     // Stable foreign key for the embedded Event reading list.
     comicEventId: z.string().optional(),
-    eventStartYear: z.coerce.number().int().min(1).optional(),
-    eventEndYear: z.coerce.number().int().min(1).optional(),
+    // Blank years are emitted by older Comic Event-linked issue entries.
+    // z.coerce.number() turns an empty string into 0, which then fails min(1).
+    eventStartYear: z.preprocess(
+      (value) => (value === '' || value === null ? undefined : value),
+      z.coerce.number().int().min(1).optional(),
+    ),
+    eventEndYear: z.preprocess(
+      (value) => (value === '' || value === null ? undefined : value),
+      z.coerce.number().int().min(1).optional(),
+    ),
     overview: z.string().optional(),
   })
   .refine(
