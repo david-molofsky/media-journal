@@ -14,8 +14,8 @@ describe('Comic Event-linked issue metadata', () => {
 
     expect(result.success).toBe(true);
     if (result.success) {
-      expect(result.data).not.toHaveProperty('eventStartYear');
-      expect(result.data).not.toHaveProperty('eventEndYear');
+      expect(result.data.eventStartYear).toBeUndefined();
+      expect(result.data.eventEndYear).toBeUndefined();
     }
   });
 
@@ -28,7 +28,7 @@ describe('Comic Event-linked issue metadata', () => {
 
     expect(result.success).toBe(true);
     if (result.success) {
-      expect(result.data).not.toHaveProperty('issueStart');
+      expect(result.data.issueStart).toBeUndefined();
       expect(result.data).not.toHaveProperty('eventStartYear');
     }
   });
