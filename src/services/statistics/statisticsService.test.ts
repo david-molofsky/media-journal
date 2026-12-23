@@ -5,6 +5,7 @@ import { splitPeople } from '@/utils/personRoles';
 import {
   applyStatsFilters,
   getEntryWeight,
+  getPeopleForRole,
   isWithinRollingWindowEnding,
   isWithinYearScope,
 } from './statisticsService';
@@ -56,6 +57,25 @@ describe('statistics calculations', () => {
       'Stephen Fry',
       'Jim Dale',
       'Andy Serkis',
+    ]);
+  });
+
+  it('counts a comic artist once per issue even when credited in multiple art roles', () => {
+    const issue = storedEntry({
+      mediaType: 'comic',
+      metadata: {
+        penciller: 'Alex Ross, Jamie McKelvie',
+        inker: 'Alex Ross',
+        colorist: 'Alex Ross, Matt Hollingsworth',
+        letterer: 'Jamie McKelvie',
+        coverArtist: 'Alex Ross',
+      },
+    });
+
+    expect(getPeopleForRole(issue, 'artist')).toEqual([
+      'Alex Ross',
+      'Jamie McKelvie',
+      'Matt Hollingsworth',
     ]);
   });
 
