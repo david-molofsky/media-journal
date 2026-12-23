@@ -383,6 +383,20 @@ export async function getTopGenresByCount(
  * individually, same "each thing it has gets the entry's full weight"
  * approach as `getTopGenresByCount` above — a film with 5 listed
  * actors gives each of them the film's full weight, not a 1/5 share. */
+/** Returns distinct credited people for one entry and role. For Comics,
+ * Artist spans several metadata fields, so a person credited in multiple
+ * art roles on the same issue is returned only once. */
+export function getPeopleForRole(entry: MediaEntry, role: PersonRole): string[] {
+  const names = new Set<string>();
+  for (const { mediaTypeId, fieldKey } of PERSON_ROLE_FIELDS[role]) {
+    if (entry.mediaType !== mediaTypeId) continue;
+    const raw = entry.metadata[fieldKey];
+    if (typeof raw !== 'string' || !raw.trim()) continue;
+    for (const name of splitPeople(raw)) names.add(name);
+  }
+  return [...names];
+}
+
 export async function getTopPeopleByRole(
   year: StatsYearScope,
   filters?: StatsFilters,
@@ -401,13 +415,8 @@ export async function getTopPeopleByRole(
   for (const entry of entries) {
     const weight = getEntryWeight(entry, tvMode);
     for (const role of Object.keys(PERSON_ROLE_FIELDS) as PersonRole[]) {
-      for (const { mediaTypeId, fieldKey } of PERSON_ROLE_FIELDS[role]) {
-        if (entry.mediaType !== mediaTypeId) continue;
-        const raw = entry.metadata[fieldKey];
-        if (typeof raw !== 'string' || !raw.trim()) continue;
-        for (const name of splitPeople(raw)) {
-          totals[role][name] = (totals[role][name] ?? 0) + weight;
-        }
+      for (const name of getPeopleForRole(entry, role)) {
+        totals[role][name] = (totals[role][name] ?? 0) + weight;
       }
     }
   }
@@ -438,16 +447,11 @@ export async function getAverageRatingByPersonRole(
 
   for (const entry of entries) {
     for (const role of Object.keys(PERSON_ROLE_FIELDS) as PersonRole[]) {
-      for (const { mediaTypeId, fieldKey } of PERSON_ROLE_FIELDS[role]) {
-        if (entry.mediaType !== mediaTypeId) continue;
-        const raw = entry.metadata[fieldKey];
-        if (typeof raw !== 'string' || !raw.trim()) continue;
-        for (const name of splitPeople(raw)) {
-          const bucket = sums[role][name] ?? { total: 0, count: 0 };
-          bucket.total += entry.rating ?? 0;
-          bucket.count += 1;
-          sums[role][name] = bucket;
-        }
+      for (const name of getPeopleForRole(entry, role)) {
+        const bucket = sums[role][name] ?? { total: 0, count: 0 };
+        bucket.total += entry.rating ?? 0;
+        bucket.count += 1;
+        sums[role][name] = bucket;
       }
     }
   }
