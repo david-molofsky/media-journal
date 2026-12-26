@@ -474,15 +474,14 @@ export function ComicEventReadingList({
                     <MenuItem value="main_event">Main Event</MenuItem>
                     <MenuItem value="tie_in">Tie-in</MenuItem>
                   </TextField>
-                  {!issue.linkedEntryId && (
-                    <IconButton
-                      size="small"
-                      aria-label="Remove comic"
-                      onClick={() => void db.comicEventIssues.delete(issue.id)}
-                    >
-                      <DeleteOutlineIcon fontSize="small" />
-                    </IconButton>
-                  )}
+                  <IconButton
+                    size="small"
+                    aria-label="Remove comic from event"
+                    title="Remove from reading order"
+                    onClick={() => void db.comicEventIssues.delete(issue.id)}
+                  >
+                    <DeleteOutlineIcon fontSize="small" />
+                  </IconButton>
                 </Stack>
               )}
             </Stack>
