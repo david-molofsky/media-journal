@@ -164,11 +164,17 @@ describe('entry service journeys', () => {
 
   it('filters entries by original release year and unknown release year across statuses', async () => {
     await createEntry({
-      ...completedEntryInput({ title: 'Film released in 2019', completedDate: '2026-01-01' }),
+      ...completedEntryInput({
+        title: 'Film released in 2019',
+        completedDate: '2026-01-01',
+      }),
       metadata: { releaseDate: '2019-07-02' },
     });
     await createEntry({
-      ...completedEntryInput({ title: 'Unknown release year', completedDate: '2026-01-02' }),
+      ...completedEntryInput({
+        title: 'Unknown release year',
+        completedDate: '2026-01-02',
+      }),
       metadata: {},
     });
     await createEntry({
@@ -177,15 +183,16 @@ describe('entry service journeys', () => {
       metadata: { releaseYear: 2019 },
     });
 
-    expect((await listEntries({ releaseYear: 2019 })).map((entry) => entry.title)).toEqual([
-      'Film released in 2019',
-    ]);
-    expect((await listEntries({ releaseYearMissing: true })).map((entry) => entry.title)).toEqual([
-      'Unknown release year',
-    ]);
     expect(
-      (await listEntries({ releaseYear: 2019, status: 'wishlist' })).map((entry) => entry.title),
+      (await listEntries({ releaseYear: 2019 })).map((entry) => entry.title),
+    ).toEqual(['Film released in 2019']);
+    expect(
+      (await listEntries({ releaseYearMissing: true })).map((entry) => entry.title),
+    ).toEqual(['Unknown release year']);
+    expect(
+      (await listEntries({ releaseYear: 2019, status: 'wishlist' })).map(
+        (entry) => entry.title,
+      ),
     ).toEqual(['Wishlist book']);
   });
-
 });

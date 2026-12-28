@@ -229,9 +229,11 @@ export default function LibraryPage() {
     incoming?.month ? String(incoming.month) : restored?.month,
   );
   const [releaseYear, setReleaseYear] = useState<string | undefined>(
-    incoming?.releaseYearMissing ? 'unknown' : incoming?.releaseYear !== undefined
-      ? String(incoming.releaseYear)
-      : restored?.releaseYear,
+    incoming?.releaseYearMissing
+      ? 'unknown'
+      : incoming?.releaseYear !== undefined
+        ? String(incoming.releaseYear)
+        : restored?.releaseYear,
   );
   const [mediaTypeIds, setMediaTypeIds] = useState<string[]>(
     incoming?.mediaTypeIds ?? restored?.mediaTypeIds ?? [],
@@ -515,7 +517,8 @@ export default function LibraryPage() {
     () => ({
       year: year ? Number(year) : undefined,
       month: month ? Number(month) : undefined,
-      releaseYear: releaseYear && releaseYear !== 'unknown' ? Number(releaseYear) : undefined,
+      releaseYear:
+        releaseYear && releaseYear !== 'unknown' ? Number(releaseYear) : undefined,
       releaseYearMissing: releaseYear === 'unknown',
       mediaTypeIds,
       mediaTypeIdsExclude,
@@ -558,7 +561,10 @@ export default function LibraryPage() {
   );
 
   const entries = useMediaEntries(filter, sort);
-  const releaseYearSourceEntries = useMediaEntries({ status: statusTab }, 'createdAtDesc');
+  const releaseYearSourceEntries = useMediaEntries(
+    { status: statusTab },
+    'createdAtDesc',
+  );
 
   // Restores scroll position exactly once, after entries have actually
   // loaded (scrolling before the list has height would just no-op).
@@ -606,7 +612,9 @@ export default function LibraryPage() {
       else years.add(value);
     }
     return [
-      ...Array.from(years).sort((a, b) => b - a).map((value) => ({ label: String(value), value: String(value) })),
+      ...Array.from(years)
+        .sort((a, b) => b - a)
+        .map((value) => ({ label: String(value), value: String(value) })),
       ...(hasUnknown ? [{ label: 'Unknown', value: 'unknown' }] : []),
     ];
   }, [releaseYearSourceEntries]);
@@ -635,7 +643,8 @@ export default function LibraryPage() {
     () => ({
       year: year ? Number(year) : undefined,
       month: month ? Number(month) : undefined,
-      releaseYear: releaseYear && releaseYear !== 'unknown' ? Number(releaseYear) : undefined,
+      releaseYear:
+        releaseYear && releaseYear !== 'unknown' ? Number(releaseYear) : undefined,
       releaseYearMissing: releaseYear === 'unknown',
       mediaTypeIds,
       mediaTypeIdsExclude,
@@ -676,7 +685,8 @@ export default function LibraryPage() {
     () => ({
       year: year ? Number(year) : undefined,
       month: month ? Number(month) : undefined,
-      releaseYear: releaseYear && releaseYear !== 'unknown' ? Number(releaseYear) : undefined,
+      releaseYear:
+        releaseYear && releaseYear !== 'unknown' ? Number(releaseYear) : undefined,
       releaseYearMissing: releaseYear === 'unknown',
       mediaTypeIds,
       mediaTypeIdsExclude,
@@ -717,7 +727,8 @@ export default function LibraryPage() {
     () => ({
       year: year ? Number(year) : undefined,
       month: month ? Number(month) : undefined,
-      releaseYear: releaseYear && releaseYear !== 'unknown' ? Number(releaseYear) : undefined,
+      releaseYear:
+        releaseYear && releaseYear !== 'unknown' ? Number(releaseYear) : undefined,
       releaseYearMissing: releaseYear === 'unknown',
       mediaTypeIds,
       mediaTypeIdsExclude,
@@ -758,7 +769,8 @@ export default function LibraryPage() {
     () => ({
       year: year ? Number(year) : undefined,
       month: month ? Number(month) : undefined,
-      releaseYear: releaseYear && releaseYear !== 'unknown' ? Number(releaseYear) : undefined,
+      releaseYear:
+        releaseYear && releaseYear !== 'unknown' ? Number(releaseYear) : undefined,
       releaseYearMissing: releaseYear === 'unknown',
       mediaTypeIds,
       mediaTypeIdsExclude,
@@ -799,7 +811,8 @@ export default function LibraryPage() {
     () => ({
       year: year ? Number(year) : undefined,
       month: month ? Number(month) : undefined,
-      releaseYear: releaseYear && releaseYear !== 'unknown' ? Number(releaseYear) : undefined,
+      releaseYear:
+        releaseYear && releaseYear !== 'unknown' ? Number(releaseYear) : undefined,
       releaseYearMissing: releaseYear === 'unknown',
       mediaTypeIds,
       mediaTypeIdsExclude,
@@ -1003,7 +1016,8 @@ export default function LibraryPage() {
   const currentFilterState: LibraryFilterRequest = {
     year: year ? Number(year) : undefined,
     month: month ? Number(month) : undefined,
-    releaseYear: releaseYear && releaseYear !== 'unknown' ? Number(releaseYear) : undefined,
+    releaseYear:
+      releaseYear && releaseYear !== 'unknown' ? Number(releaseYear) : undefined,
     releaseYearMissing: releaseYear === 'unknown',
     mediaTypeIds,
     mediaTypeIdsExclude,
