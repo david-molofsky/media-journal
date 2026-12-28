@@ -1,3 +1,4 @@
+import { releaseYearOf } from '@/services/statistics/releaseYears';
 import { compareCompletionNewest, compareCompletionOldest } from '@/utils/entryDateSort';
 import { db } from './db';
 import type {
@@ -443,6 +444,10 @@ export async function jumpWishlistOrder(id: string, newPosition: number): Promis
 export interface EntryListFilter {
   year?: number;
   month?: number;
+  /** Exact original publication/release year; independent of completion year. */
+  releaseYear?: number;
+  /** When true, only entries with no release-year metadata pass. */
+  releaseYearMissing?: boolean;
   /** OR-matched: an entry passes if its mediaType is any of these. */
   mediaTypeIds?: string[];
   /** An entry is dropped if its mediaType is any of these — checked
@@ -570,6 +575,11 @@ export async function listEntries(
         e.completedDate !== undefined &&
         new Date(e.completedDate).getMonth() + 1 === filter.month,
     );
+  }
+  if (filter.releaseYearMissing) {
+    entries = entries.filter((entry) => releaseYearOf(entry) === null);
+  } else if (filter.releaseYear !== undefined) {
+    entries = entries.filter((entry) => releaseYearOf(entry) === filter.releaseYear);
   }
   if (
     (filter.mediaTypeIds && filter.mediaTypeIds.length > 0) ||

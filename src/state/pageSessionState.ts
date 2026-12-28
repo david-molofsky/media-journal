@@ -24,6 +24,7 @@ export interface LibrarySessionState {
   searchText: string;
   year?: string;
   month?: string;
+  releaseYear?: string;
   mediaTypeIds: string[];
   mediaTypeIdsExclude: string[];
   tags: string[];
