@@ -1389,9 +1389,20 @@ export function EntryForm({
               const consumedAsSecond = new Set(pairs.map(([, b]) => b));
               const fieldByKey = new Map(mediaType.fields.map((f) => [f.key, f]));
 
+              // Comic-only metadata must never leak into other media types,
+              // including installations with older or customised field configs.
+              const comicOnlyFieldKeys = new Set([
+                'comicSubtype',
+                'isGraphicNovel',
+                'issueStart',
+                'issueEnd',
+                'comicEventId',
+                'eventStartYear',
+                'eventEndYear',
+              ]);
               const visibleFields =
                 mediaType.id !== 'comic'
-                  ? mediaType.fields
+                  ? mediaType.fields.filter((field) => !comicOnlyFieldKeys.has(field.key))
                   : mediaType.fields.filter((field) => {
                       if (isComicEvent)
                         return [
