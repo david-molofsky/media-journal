@@ -47,6 +47,7 @@ import {
 import { setSetting } from '@/services/database/settingsService';
 import { getLibrarySessionState, setLibrarySessionState } from '@/state/pageSessionState';
 import { entryDetailPath } from '@/routes/paths';
+import { releaseYearOf } from '@/services/statistics/releaseYears';
 import type { EntryStatus, MediaEntry, MediaType } from '@/models';
 import { todayIso } from '@/utils/dateUtils';
 import dayjs from 'dayjs';
@@ -138,6 +139,8 @@ const STATUS_TABS: {
 
 export interface LibraryFilterRequest {
   year?: number;
+  releaseYear?: number;
+  releaseYearMissing?: boolean;
   month?: number;
   mediaTypeIds?: string[];
   mediaTypeIdsExclude?: string[];
@@ -225,6 +228,13 @@ export default function LibraryPage() {
   const [month, setMonth] = useState<string | undefined>(
     incoming?.month ? String(incoming.month) : restored?.month,
   );
+  const [releaseYear, setReleaseYear] = useState<string | undefined>(
+    incoming?.releaseYearMissing
+      ? 'unknown'
+      : incoming?.releaseYear !== undefined
+        ? String(incoming.releaseYear)
+        : restored?.releaseYear,
+  );
   const [mediaTypeIds, setMediaTypeIds] = useState<string[]>(
     incoming?.mediaTypeIds ?? restored?.mediaTypeIds ?? [],
   );
@@ -296,6 +306,7 @@ export default function LibraryPage() {
     searchText,
     year,
     month,
+    releaseYear,
     mediaTypeIds,
     mediaTypeIdsExclude,
     tags,
@@ -318,6 +329,7 @@ export default function LibraryPage() {
       searchText,
       year,
       month,
+      releaseYear,
       mediaTypeIds,
       mediaTypeIdsExclude,
       tags,
@@ -358,6 +370,7 @@ export default function LibraryPage() {
     searchText,
     year,
     month,
+    releaseYear,
     mediaTypeIds,
     mediaTypeIdsExclude,
     tags,
@@ -377,6 +390,7 @@ export default function LibraryPage() {
   const hasActiveFilters = Boolean(
     year ||
     month ||
+    releaseYear ||
     mediaTypeIds.length > 0 ||
     mediaTypeIdsExclude.length > 0 ||
     tags.length > 0 ||
@@ -402,6 +416,7 @@ export default function LibraryPage() {
     setSearchText('');
     setYear(undefined);
     setMonth(undefined);
+    setReleaseYear(undefined);
     setMediaTypeIds([]);
     setMediaTypeIdsExclude([]);
     setTags([]);
@@ -502,6 +517,9 @@ export default function LibraryPage() {
     () => ({
       year: year ? Number(year) : undefined,
       month: month ? Number(month) : undefined,
+      releaseYear:
+        releaseYear && releaseYear !== 'unknown' ? Number(releaseYear) : undefined,
+      releaseYearMissing: releaseYear === 'unknown',
       mediaTypeIds,
       mediaTypeIdsExclude,
       searchText,
@@ -522,6 +540,7 @@ export default function LibraryPage() {
     [
       year,
       month,
+      releaseYear,
       mediaTypeIds,
       mediaTypeIdsExclude,
       searchText,
@@ -542,6 +561,10 @@ export default function LibraryPage() {
   );
 
   const entries = useMediaEntries(filter, sort);
+  const releaseYearSourceEntries = useMediaEntries(
+    { status: statusTab },
+    'createdAtDesc',
+  );
 
   // Restores scroll position exactly once, after entries have actually
   // loaded (scrolling before the list has height would just no-op).
@@ -580,6 +603,22 @@ export default function LibraryPage() {
     () => (availableYears ?? []).map((y) => ({ label: String(y), value: String(y) })),
     [availableYears],
   );
+  const releaseYearOptions = useMemo(() => {
+    const years = new Set<number>();
+    let hasUnknown = false;
+    for (const entry of releaseYearSourceEntries ?? []) {
+      const value = releaseYearOf(entry);
+      if (value === null) hasUnknown = true;
+      else years.add(value);
+    }
+    return [
+      ...Array.from(years)
+        .sort((a, b) => b - a)
+        .map((value) => ({ label: String(value), value: String(value) })),
+      ...(hasUnknown ? [{ label: 'Unknown', value: 'unknown' }] : []),
+    ];
+  }, [releaseYearSourceEntries]);
+
   // Type deliberately keeps its full, unscoped list of every enabled
   // media type (David's call, Aug 2026) — only Source/Tag/Genre below
   // narrow to what's actually reachable, per Year/Month's existing
@@ -604,6 +643,9 @@ export default function LibraryPage() {
     () => ({
       year: year ? Number(year) : undefined,
       month: month ? Number(month) : undefined,
+      releaseYear:
+        releaseYear && releaseYear !== 'unknown' ? Number(releaseYear) : undefined,
+      releaseYearMissing: releaseYear === 'unknown',
       mediaTypeIds,
       mediaTypeIdsExclude,
       searchText,
@@ -622,6 +664,7 @@ export default function LibraryPage() {
     [
       year,
       month,
+      releaseYear,
       mediaTypeIds,
       mediaTypeIdsExclude,
       searchText,
@@ -642,6 +685,9 @@ export default function LibraryPage() {
     () => ({
       year: year ? Number(year) : undefined,
       month: month ? Number(month) : undefined,
+      releaseYear:
+        releaseYear && releaseYear !== 'unknown' ? Number(releaseYear) : undefined,
+      releaseYearMissing: releaseYear === 'unknown',
       mediaTypeIds,
       mediaTypeIdsExclude,
       searchText,
@@ -660,6 +706,7 @@ export default function LibraryPage() {
     [
       year,
       month,
+      releaseYear,
       mediaTypeIds,
       mediaTypeIdsExclude,
       searchText,
@@ -680,6 +727,9 @@ export default function LibraryPage() {
     () => ({
       year: year ? Number(year) : undefined,
       month: month ? Number(month) : undefined,
+      releaseYear:
+        releaseYear && releaseYear !== 'unknown' ? Number(releaseYear) : undefined,
+      releaseYearMissing: releaseYear === 'unknown',
       mediaTypeIds,
       mediaTypeIdsExclude,
       searchText,
@@ -698,6 +748,7 @@ export default function LibraryPage() {
     [
       year,
       month,
+      releaseYear,
       mediaTypeIds,
       mediaTypeIdsExclude,
       searchText,
@@ -718,6 +769,9 @@ export default function LibraryPage() {
     () => ({
       year: year ? Number(year) : undefined,
       month: month ? Number(month) : undefined,
+      releaseYear:
+        releaseYear && releaseYear !== 'unknown' ? Number(releaseYear) : undefined,
+      releaseYearMissing: releaseYear === 'unknown',
       mediaTypeIds,
       mediaTypeIdsExclude,
       searchText,
@@ -736,6 +790,7 @@ export default function LibraryPage() {
     [
       year,
       month,
+      releaseYear,
       mediaTypeIds,
       mediaTypeIdsExclude,
       searchText,
@@ -756,6 +811,9 @@ export default function LibraryPage() {
     () => ({
       year: year ? Number(year) : undefined,
       month: month ? Number(month) : undefined,
+      releaseYear:
+        releaseYear && releaseYear !== 'unknown' ? Number(releaseYear) : undefined,
+      releaseYearMissing: releaseYear === 'unknown',
       mediaTypeIds,
       mediaTypeIdsExclude,
       searchText,
@@ -774,6 +832,7 @@ export default function LibraryPage() {
     [
       year,
       month,
+      releaseYear,
       mediaTypeIds,
       mediaTypeIdsExclude,
       searchText,
@@ -957,6 +1016,9 @@ export default function LibraryPage() {
   const currentFilterState: LibraryFilterRequest = {
     year: year ? Number(year) : undefined,
     month: month ? Number(month) : undefined,
+    releaseYear:
+      releaseYear && releaseYear !== 'unknown' ? Number(releaseYear) : undefined,
+    releaseYearMissing: releaseYear === 'unknown',
     mediaTypeIds,
     mediaTypeIdsExclude,
     tags,
@@ -1239,6 +1301,12 @@ export default function LibraryPage() {
                 }}
               />
             )}
+            <FilterChip
+              label="Release Year"
+              value={releaseYear}
+              options={releaseYearOptions}
+              onChange={setReleaseYear}
+            />
             {watchedWithOptions.length > 0 && (
               <MultiFilterChip
                 label="Watched With"
