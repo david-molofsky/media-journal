@@ -187,7 +187,9 @@ export default function EntryDetailPage() {
     'eventEndYear',
   ]);
   const detailRows = effectiveMediaType.fields
-    .filter((field) => effectiveMediaType.id === 'comic' || !comicOnlyFieldKeys.has(field.key))
+    .filter(
+      (field) => effectiveMediaType.id === 'comic' || !comicOnlyFieldKeys.has(field.key),
+    )
     .map((field) => ({
       label: field.label,
       value: formatFieldValue(entry.metadata[field.key], field.type),
