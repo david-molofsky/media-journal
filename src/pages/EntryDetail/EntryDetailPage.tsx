@@ -177,7 +177,17 @@ export default function EntryDetailPage() {
   // here (unlike the edit form's FIELD_PAIRS) — each non-blank field
   // just gets its own cell in a simple responsive grid, which reads
   // fine at this density without needing pair-specific formatting.
+  const comicOnlyFieldKeys = new Set([
+    'comicSubtype',
+    'isGraphicNovel',
+    'issueStart',
+    'issueEnd',
+    'comicEventId',
+    'eventStartYear',
+    'eventEndYear',
+  ]);
   const detailRows = effectiveMediaType.fields
+    .filter((field) => effectiveMediaType.id === 'comic' || !comicOnlyFieldKeys.has(field.key))
     .map((field) => ({
       label: field.label,
       value: formatFieldValue(entry.metadata[field.key], field.type),
