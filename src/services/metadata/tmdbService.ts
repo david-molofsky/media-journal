@@ -485,7 +485,6 @@ export async function getTVDetails(
     autofillProductionCompany,
     autofillTvStatus,
     autofillPoster,
-    autofillReleaseDate,
     autofillImdbLink,
   ] = await Promise.all([
     getSetting('autofillOverview', true),
@@ -493,7 +492,6 @@ export async function getTVDetails(
     getSetting('autofillProductionCompany', true),
     getSetting('autofillTvStatus', true),
     getSetting('autofillPoster', true),
-    getSetting('autofillReleaseDate', true),
     getSetting('autofillImdbLink', true),
   ]);
 
@@ -517,6 +515,7 @@ export async function getTVSeasonReleaseDate(
   seasonNumber: number,
 ): Promise<string | undefined> {
   if (!Number.isInteger(seasonNumber) || seasonNumber < 1) return undefined;
+  if (!(await getSetting('autofillReleaseDate', true))) return undefined;
   const season = await tmdbGet<{ air_date?: string }>(
     `/tv/${tmdbId}/season/${seasonNumber}?language=en-US`,
   );
