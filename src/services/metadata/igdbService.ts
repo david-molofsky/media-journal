@@ -54,9 +54,9 @@ function mapGame(game: IgdbGame): SearchResult {
     fields.gameMode = game.game_modes.map((mode) => mode.name).join(', ');
   }
   if (game.first_release_date) {
-    fields.releaseYear = String(
-      new Date(game.first_release_date * 1000).getUTCFullYear(),
-    );
+    const releaseDate = new Date(game.first_release_date * 1000);
+    fields.releaseYear = String(releaseDate.getUTCFullYear());
+    fields.releaseDate = releaseDate.toISOString().slice(0, 10);
   }
   if (game.cover?.image_id) {
     fields.coverImagePath = `https://images.igdb.com/igdb/image/upload/t_cover_big/${game.cover.image_id}.jpg`;
