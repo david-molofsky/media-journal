@@ -1447,8 +1447,12 @@ export function EntryForm({
               ]);
               const visibleFields =
                 mediaType.id !== 'comic'
-                  ? mediaType.fields.filter((field) => !comicOnlyFieldKeys.has(field.key))
+                  ? mediaType.fields.filter(
+                      (field) =>
+                        !comicOnlyFieldKeys.has(field.key) && field.key !== 'releaseDate',
+                    )
                   : mediaType.fields.filter((field) => {
+                      if (field.key === 'releaseDate') return false;
                       if (isComicEvent)
                         return [
                           'publisher',
