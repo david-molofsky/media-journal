@@ -27,6 +27,7 @@ import Button from '@mui/material/Button';
 import ExploreOutlinedIcon from '@mui/icons-material/ExploreOutlined';
 import FactCheckOutlinedIcon from '@mui/icons-material/FactCheckOutlined';
 import NotificationsActiveOutlinedIcon from '@mui/icons-material/NotificationsActiveOutlined';
+import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
 import { useGuidedTour } from '@/tour/GuidedTourContext';
 import { DeviceSyncSection } from '@/components/settings/DeviceSyncSection';
 import { DataHealthSection } from '@/components/settings/DataHealthSection';
