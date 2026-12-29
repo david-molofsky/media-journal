@@ -16,6 +16,7 @@ const SubscriptionsPage = lazy(() => import('@/pages/Subscriptions/Subscriptions
 const SettingsPage = lazy(() => import('@/pages/Settings/SettingsPage'));
 const IntegrationsPage = lazy(() => import('@/pages/Integrations/IntegrationsPage'));
 const RemindersPage = lazy(() => import('@/pages/Reminders/RemindersPage'));
+const MediaWrappedPage = lazy(() => import('@/pages/MediaWrapped/MediaWrappedPage'));
 const MalCallbackPage = lazy(() => import('@/pages/Settings/MalCallbackPage'));
 const TraktCallbackPage = lazy(() => import('@/pages/Settings/TraktCallbackPage'));
 
