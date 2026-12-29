@@ -62,6 +62,8 @@ export type ValidatedMediaEntry = z.infer<typeof mediaEntrySchema>;
  * configuration-driven rather than requiring a code change per type.
  */
 const bookMetadataSchema = z.object({
+  // Shared editable publication/release date; TV stores the selected season's premiere.
+  releaseDate: z.string().optional(),
   author: z.string().optional(),
   series: z.string().optional(),
   volume: z.string().optional(),
@@ -121,6 +123,8 @@ const audiobookMetadataSchema = bookMetadataSchema.extend({
 });
 
 const filmMetadataSchema = z.object({
+  // Shared editable publication/release date; TV stores the selected season's premiere.
+  releaseDate: z.string().optional(),
   director: z.string().optional(),
   screenwriter: z.string().optional(),
   cast: z.string().optional(),
@@ -160,6 +164,8 @@ const filmMetadataSchema = z.object({
 });
 
 const tvMetadataSchema = z.object({
+  // Shared editable publication/release date; TV stores the selected season's premiere.
+  releaseDate: z.string().optional(),
   seasonNumber: z.coerce.number().min(1, 'Season number must be at least 1').optional(),
   episodeStart: z.coerce.number().min(1, 'Episode must be at least 1').optional(),
   episodeEnd: z.coerce.number().min(1, 'Episode must be at least 1').optional(),
@@ -188,6 +194,8 @@ const tvMetadataSchema = z.object({
 
 const comicMetadataSchema = z
   .object({
+  // Shared editable publication/release date; TV stores the selected season's premiere.
+  releaseDate: z.string().optional(),
     series: z.string().optional(),
     // Event-linked entries can legitimately have no numeric issue number.
     // Older tracker records stored that blank value as 0; normalise it to
@@ -274,6 +282,8 @@ const comicMetadataSchema = z
  * no longer a config-only media type.
  */
 const animeMetadataSchema = z.object({
+  // Shared editable publication/release date; TV stores the selected season's premiere.
+  releaseDate: z.string().optional(),
   studio: z.string().optional(),
   format: z.string().optional(),
   source: z.string().optional(),
@@ -297,6 +307,8 @@ const animeMetadataSchema = z.object({
  * save — this is no longer a config-only media type.
  */
 const mangaMetadataSchema = z.object({
+  // Shared editable publication/release date; TV stores the selected season's premiere.
+  releaseDate: z.string().optional(),
   author: z.string().optional(),
   series: z.string().optional(),
   volumeNumber: z.coerce.number().min(1, 'Volume number must be at least 1').optional(),
@@ -325,6 +337,8 @@ const mangaMetadataSchema = z.object({
  * stripped on save — same pattern as posterPath on filmMetadataSchema.
  */
 const podcastMetadataSchema = z.object({
+  // Shared editable publication/release date; TV stores the selected season's premiere.
+  releaseDate: z.string().optional(),
   source: z.string().optional(),
   seasonNumber: z.coerce.number().min(1, 'Season number must be at least 1').optional(),
   episodeNumber: z.coerce.number().min(1, 'Episode number must be at least 1').optional(),
@@ -346,6 +360,8 @@ const podcastMetadataSchema = z.object({
  * fields.
  */
 const gameMetadataSchema = z.object({
+  // Shared editable publication/release date; TV stores the selected season's premiere.
+  releaseDate: z.string().optional(),
   source: z.string().optional(),
   platform: z.string().optional(),
   developer: z.string().optional(),
