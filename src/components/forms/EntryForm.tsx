@@ -484,7 +484,6 @@ export function EntryForm({
   const episodeEnd = watch('metadata.episodeEnd' as 'metadata');
   const seasonNumber = watch('metadata.seasonNumber' as 'metadata');
   const tmdbId = watch('metadata.tmdbId' as 'metadata');
-  const releaseDate = watch('metadata.releaseDate' as 'metadata');
 
   // TV entries represent a season, not the series as a whole. Once a
   // season number is known, fill that season's own premiere date from TMDB.
@@ -494,13 +493,12 @@ export function EntryForm({
       mediaType.id !== 'tv' ||
       typeof tmdbId !== 'string' ||
       typeof seasonNumber !== 'number' ||
-      seasonNumber < 1 ||
-      typeof releaseDate === 'string' && releaseDate.length > 0
+      seasonNumber < 1
     ) return;
     let cancelled = false;
     getTVSeasonReleaseDate(tmdbId, seasonNumber)
       .then((date) => {
-        if (!cancelled && date && !getValues('metadata.releaseDate')) {
+        if (!cancelled && date) {
           setValue('metadata.releaseDate' as 'metadata', date as unknown as EntryMetadata, {
             shouldDirty: true,
             shouldValidate: true,
@@ -511,7 +509,7 @@ export function EntryForm({
         // Season dates remain manually editable if TMDB has no record.
       });
     return () => { cancelled = true; };
-  }, [mediaType.id, tmdbId, seasonNumber, releaseDate, getValues, setValue]);
+  }, [mediaType.id, tmdbId, seasonNumber, setValue]);
   // Poster only ever renders here, in Edit Entry — never in the Library
   // card or grid (Settings > Metadata auto-fill explains why). Also only
   // relevant for Film/TV, the only types TMDB auto-fill touches.
