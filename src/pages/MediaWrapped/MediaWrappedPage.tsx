@@ -204,7 +204,7 @@ export default function MediaWrappedPage() {
         canvas.toBlob((value) => value ? resolve(value) : reject(new Error('Could not create PNG.')), 'image/png'));
       const file = new File([blob], `media-journal-${year}-wrapped.png`, { type: 'image/png' });
       if (navigator.share && navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title: `My ${year} ${label} Wrapped' });
+        await navigator.share({ files: [file], title: `My ${year} ${label} Wrapped` });
       } else {
         const url = URL.createObjectURL(blob);
         const anchor = document.createElement('a');
@@ -272,13 +272,13 @@ export default function MediaWrappedPage() {
             {rankedEntries.length > 0 && (
               <>
                 <Paper variant="outlined" sx={{ p: 1.5, bgcolor: '#1f1f1f', borderRadius: 3, borderColor: 'rgba(255,255,255,0.24)' }}>
-                  <Box sx={{ p: 2, borderRadius: 2, bgcolor: accent, color: '#fff' }}>
+                  <Box sx={{ p: 2, borderRadius: 2, bgcolor: '#1f1f1f', color: '#fff', border: '1px solid rgba(255,255,255,.24)' }}>
                     <Typography sx={{ color: '#07fa9d', fontWeight: 800, letterSpacing: 1 }}>MEDIA JOURNAL</Typography>
                     <Typography sx={{ fontSize: { xs: 38, sm: 52 }, fontWeight: 900, lineHeight: 1.1 }}>MY {year}</Typography>
                     <Typography sx={{ color: '#07fa9d', fontWeight: 800, fontSize: 22 }}>{label.toUpperCase()} WRAPPED</Typography>
                     <Typography variant="caption" sx={{ opacity: 0.8 }}>{ranking === 'top' ? 'TOP' : 'BOTTOM'} 10 • {scope === 'released' ? 'RELEASED & COMPLETED' : 'COMPLETED'} IN {year}</Typography>
                   </Box>
-                  <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: { xs: 0.75, sm: 1.5 }, p: { xs: 1, sm: 2 } }}>
+                  <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: { xs: 0.75, sm: 1.5 }, p: { xs: 1, sm: 2 }, bgcolor: accent, borderRadius: 2 }}>
                     {rankedEntries.map((entry, index) => {
                       const type = mediaTypes.find((item) => item.id === entry.mediaType);
                       const src = getEntryImageUrl(entry, 'poster');
