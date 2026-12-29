@@ -187,8 +187,8 @@ const tvMetadataSchema = z.object({
 
 const comicMetadataSchema = z
   .object({
-  // Shared editable publication/release date; TV stores the selected season's premiere.
-  releaseDate: z.string().optional(),
+    // Shared editable publication/release date; TV stores the selected season's premiere.
+    releaseDate: z.string().optional(),
     series: z.string().optional(),
     // Event-linked entries can legitimately have no numeric issue number.
     // Older tracker records stored that blank value as 0; normalise it to

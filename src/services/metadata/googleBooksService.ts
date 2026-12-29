@@ -141,7 +141,10 @@ async function fetchGoogleBooksPage(
  * searchGoogleBooksPage below, once the primary source is exhausted;
  * see MetadataSearch.tsx's cross-source continuation logic.
  */
-export async function searchGoogleBooks(title: string, author = ''): Promise<SearchResult[]> {
+export async function searchGoogleBooks(
+  title: string,
+  author = '',
+): Promise<SearchResult[]> {
   return (await fetchGoogleBooksPage(title, author, 0)).results;
 }
 

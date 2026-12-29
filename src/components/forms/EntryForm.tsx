@@ -494,21 +494,28 @@ export function EntryForm({
       typeof tmdbId !== 'string' ||
       typeof seasonNumber !== 'number' ||
       seasonNumber < 1
-    ) return;
+    )
+      return;
     let cancelled = false;
     getTVSeasonReleaseDate(tmdbId, seasonNumber)
       .then((date) => {
         if (!cancelled && date) {
-          setValue('metadata.releaseDate' as 'metadata', date as unknown as EntryMetadata, {
-            shouldDirty: true,
-            shouldValidate: true,
-          });
+          setValue(
+            'metadata.releaseDate' as 'metadata',
+            date as unknown as EntryMetadata,
+            {
+              shouldDirty: true,
+              shouldValidate: true,
+            },
+          );
         }
       })
       .catch(() => {
         // Season dates remain manually editable if TMDB has no record.
       });
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, [mediaType.id, tmdbId, seasonNumber, setValue]);
   // Poster only ever renders here, in Edit Entry — never in the Library
   // card or grid (Settings > Metadata auto-fill explains why). Also only
