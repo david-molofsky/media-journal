@@ -125,7 +125,6 @@ export const defaultMediaTypes: MediaType[] = [
         required: false,
       },
       { key: 'series', label: 'Series', type: 'text', required: false },
-      { key: 'releaseDate', label: 'Release Date', type: 'date', required: false },
     ],
   },
   {
@@ -175,7 +174,6 @@ export const defaultMediaTypes: MediaType[] = [
       { key: 'runtime', label: 'Runtime (minutes)', type: 'number', required: false },
       { key: 'tvStatus', label: 'Status', type: 'text', required: false },
       { key: 'series', label: 'Series', type: 'text', required: false },
-      { key: 'releaseDate', label: 'Release Date', type: 'date', required: false },
     ],
   },
   {
