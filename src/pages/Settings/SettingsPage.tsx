@@ -96,6 +96,22 @@ export default function SettingsPage() {
 
         <ListItemButton
           component={RouterLink}
+          to={ROUTES.mediaWrapped}
+          sx={{ px: 0, py: 0.5 }}
+        >
+          <ListItemIcon sx={{ minWidth: 36 }}>
+            <AutoAwesomeOutlinedIcon fontSize="small" sx={{ color: 'text.secondary' }} />
+          </ListItemIcon>
+          <ListItemText
+            primary="Media Wrapped"
+            secondary="Create and share your top or bottom media of the year."
+            primaryTypographyProps={{ variant: 'subtitle2', color: 'text.secondary' }}
+            secondaryTypographyProps={{ variant: 'caption' }}
+          />
+        </ListItemButton>
+
+        <ListItemButton
+          component={RouterLink}
           to={ROUTES.integrations}
           sx={{ px: 0, py: 0.5 }}
         >
