@@ -157,7 +157,7 @@ async function createWrappedPng(
     const col = index % cols;
     const row = Math.floor(index / cols);
     const x = startX + col * (posterW + gapX);
-    const y = rowTop[row] ?? rowTop[1];
+    const y = rowTop[row] ?? 1210;
     ctx.textAlign = 'center';
     ctx.fillStyle = '#ffffff';
     ctx.font = '800 56px system-ui, sans-serif';
