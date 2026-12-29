@@ -16,6 +16,7 @@ export const ROUTES = {
   settings: '/settings',
   integrations: '/integrations',
   reminders: '/reminders',
+  mediaWrapped: '/media-wrapped',
   malCallback: '/settings/mal-callback',
   traktCallback: '/settings/trakt-callback',
 } as const;

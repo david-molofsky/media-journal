@@ -27,6 +27,7 @@ import Button from '@mui/material/Button';
 import ExploreOutlinedIcon from '@mui/icons-material/ExploreOutlined';
 import FactCheckOutlinedIcon from '@mui/icons-material/FactCheckOutlined';
 import NotificationsActiveOutlinedIcon from '@mui/icons-material/NotificationsActiveOutlined';
+import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
 import { useGuidedTour } from '@/tour/GuidedTourContext';
 import { DeviceSyncSection } from '@/components/settings/DeviceSyncSection';
 import { DataHealthSection } from '@/components/settings/DataHealthSection';
@@ -88,6 +89,22 @@ export default function SettingsPage() {
           <ListItemText
             primary="Reminders"
             secondary="Schedule one-off reminders for things you want to read, watch or listen to."
+            primaryTypographyProps={{ variant: 'subtitle2', color: 'text.secondary' }}
+            secondaryTypographyProps={{ variant: 'caption' }}
+          />
+        </ListItemButton>
+
+        <ListItemButton
+          component={RouterLink}
+          to={ROUTES.mediaWrapped}
+          sx={{ px: 0, py: 0.5 }}
+        >
+          <ListItemIcon sx={{ minWidth: 36 }}>
+            <AutoAwesomeOutlinedIcon fontSize="small" sx={{ color: 'text.secondary' }} />
+          </ListItemIcon>
+          <ListItemText
+            primary="Media Wrapped"
+            secondary="Create and share your top or bottom media of the year."
             primaryTypographyProps={{ variant: 'subtitle2', color: 'text.secondary' }}
             secondaryTypographyProps={{ variant: 'caption' }}
           />
