@@ -486,8 +486,8 @@ export function EntryForm({
   const tmdbId = watch('metadata.tmdbId' as 'metadata');
 
   // TV entries represent a season, not the series as a whole. Once a
-  // season number is known, fill that season's own premiere date from TMDB.
-  // Never overwrite a date the user has already entered.
+  // season number is known, use that season's own premiere date from TMDB;
+  // this also corrects older entries that stored the series premiere date.
   useEffect(() => {
     if (
       mediaType.id !== 'tv' ||
