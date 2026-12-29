@@ -21,8 +21,13 @@ import { getEntryImageUrl } from '@/utils/entryImage';
 type Ranking = 'top' | 'bottom';
 type Scope = 'completed' | 'released';
 const ALL_COLOUR = '#00becd';
-const IMAGE_PROXY_BASE = 'https://media-journal-comicvine-proxy.david-molofsky.workers.dev';
-const PROXY_HOSTS = ['image.tmdb.org', 'covers.openlibrary.org', 'comicvine.gamespot.com'];
+const IMAGE_PROXY_BASE =
+  'https://media-journal-comicvine-proxy.david-molofsky.workers.dev';
+const PROXY_HOSTS = [
+  'image.tmdb.org',
+  'covers.openlibrary.org',
+  'comicvine.gamespot.com',
+];
 
 function imageUrl(entry: MediaEntry): string | undefined {
   const url = getEntryImageUrl(entry, 'poster');
@@ -31,14 +36,21 @@ function imageUrl(entry: MediaEntry): string | undefined {
     if (PROXY_HOSTS.includes(new URL(url).hostname)) {
       return `${IMAGE_PROXY_BASE}/image-proxy?url=${encodeURIComponent(url)}`;
     }
-  } catch { /* Keep the original URL; the image will show its normal fallback. */ }
+  } catch {
+    /* Keep the original URL; the image will show its normal fallback. */
+  }
   return url;
 }
 
 function releaseYear(entry: MediaEntry): number | undefined {
   const meta = entry.metadata;
-  const raw = meta.releaseDate ?? meta.releaseYear ?? meta.publishedDate ??
-    meta.publicationDate ?? meta.firstAirDate ?? meta.coverDate;
+  const raw =
+    meta.releaseDate ??
+    meta.releaseYear ??
+    meta.publishedDate ??
+    meta.publicationDate ??
+    meta.firstAirDate ??
+    meta.coverDate;
   if (typeof raw === 'number' && Number.isFinite(raw)) return raw;
   if (typeof raw === 'string') {
     const match = raw.match(/(?:^|[^0-9])(\d{4})(?:[^0-9]|$)/);
@@ -57,7 +69,14 @@ function loadCanvasImage(url: string): Promise<HTMLImageElement | null> {
   });
 }
 
-function roundedImage(ctx: CanvasRenderingContext2D, image: HTMLImageElement, x: number, y: number, w: number, h: number) {
+function roundedImage(
+  ctx: CanvasRenderingContext2D,
+  image: HTMLImageElement,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+) {
   const radius = 24;
   ctx.save();
   ctx.beginPath();
@@ -66,11 +85,27 @@ function roundedImage(ctx: CanvasRenderingContext2D, image: HTMLImageElement, x:
   const scale = Math.max(w / image.width, h / image.height);
   const sw = w / scale;
   const sh = h / scale;
-  ctx.drawImage(image, (image.width - sw) / 2, (image.height - sh) / 2, sw, sh, x, y, w, h);
+  ctx.drawImage(
+    image,
+    (image.width - sw) / 2,
+    (image.height - sh) / 2,
+    sw,
+    sh,
+    x,
+    y,
+    w,
+    h,
+  );
   ctx.restore();
 }
 
-async function createWrappedPng(entries: MediaEntry[], year: number, label: string, ranking: Ranking, colour: string) {
+async function createWrappedPng(
+  entries: MediaEntry[],
+  year: number,
+  label: string,
+  ranking: Ranking,
+  colour: string,
+) {
   const canvas = document.createElement('canvas');
   canvas.width = 1600;
   canvas.height = 2000;
@@ -99,7 +134,11 @@ async function createWrappedPng(entries: MediaEntry[], year: number, label: stri
   ctx.fillText(`${label.toUpperCase()} WRAPPED`, 112, 292);
   ctx.fillStyle = '#bfc2c7';
   ctx.font = '400 30px system-ui, sans-serif';
-  ctx.fillText(`${ranking === 'top' ? 'TOP' : 'BOTTOM'} 10  •  ${label === 'All Media' ? 'COMPLETED' : 'COMPLETED IN'} ${year}`, 112, 365);
+  ctx.fillText(
+    `${ranking === 'top' ? 'TOP' : 'BOTTOM'} 10  •  ${label === 'All Media' ? 'COMPLETED' : 'COMPLETED IN'} ${year}`,
+    112,
+    365,
+  );
 
   const cols = 5;
   const posterW = 260;
@@ -107,10 +146,12 @@ async function createWrappedPng(entries: MediaEntry[], year: number, label: stri
   const gapX = 34;
   const startX = (canvas.width - (cols * posterW + (cols - 1) * gapX)) / 2;
   const rowTop = [500, 1210];
-  const imageResults = await Promise.all(entries.map((entry) => {
-    const url = imageUrl(entry);
-    return url ? loadCanvasImage(url) : Promise.resolve(null);
-  }));
+  const imageResults = await Promise.all(
+    entries.map((entry) => {
+      const url = imageUrl(entry);
+      return url ? loadCanvasImage(url) : Promise.resolve(null);
+    }),
+  );
 
   entries.forEach((entry, index) => {
     const col = index % cols;
@@ -171,8 +212,10 @@ export default function MediaWrappedPage() {
   const [error, setError] = useState('');
 
   const years = useMemo(() => {
-    const values = entries.filter((entry) => entry.status === 'completed' && entry.completedDate)
-      .map((entry) => Number(entry.completedDate!.slice(0, 4))).filter(Number.isFinite);
+    const values = entries
+      .filter((entry) => entry.status === 'completed' && entry.completedDate)
+      .map((entry) => Number(entry.completedDate!.slice(0, 4)))
+      .filter(Number.isFinite);
     return [...new Set([new Date().getFullYear(), ...values])].sort((a, b) => b - a);
   }, [entries]);
 
@@ -182,27 +225,44 @@ export default function MediaWrappedPage() {
   const label = isAll ? 'All Media' : (selectedType?.displayName ?? 'Media');
   const rankedEntries = useMemo(() => {
     const eligible = entries.filter((entry) => {
-      if (entry.status !== 'completed' || !entry.completedDate || entry.rating === undefined) return false;
+      if (
+        entry.status !== 'completed' ||
+        !entry.completedDate ||
+        entry.rating === undefined
+      )
+        return false;
       if (Number(entry.completedDate.slice(0, 4)) !== year) return false;
       if (!isAll && entry.mediaType !== mediaTypeId) return false;
       if (scope === 'released' && releaseYear(entry) !== year) return false;
       return true;
     });
-    eligible.sort((a, b) => ranking === 'top'
-      ? (b.rating ?? 0) - (a.rating ?? 0) || a.title.localeCompare(b.title)
-      : (a.rating ?? 0) - (b.rating ?? 0) || a.title.localeCompare(b.title));
+    eligible.sort((a, b) =>
+      ranking === 'top'
+        ? (b.rating ?? 0) - (a.rating ?? 0) || a.title.localeCompare(b.title)
+        : (a.rating ?? 0) - (b.rating ?? 0) || a.title.localeCompare(b.title),
+    );
     return eligible.slice(0, 10);
   }, [entries, year, isAll, mediaTypeId, scope, ranking]);
 
-  const generate = () => { setGenerated(true); setError(''); };
+  const generate = () => {
+    setGenerated(true);
+    setError('');
+  };
   const exportPng = async () => {
     setExporting(true);
     setError('');
     try {
       const canvas = await createWrappedPng(rankedEntries, year, label, ranking, accent);
       const blob = await new Promise<Blob>((resolve, reject) =>
-        canvas.toBlob((value) => value ? resolve(value) : reject(new Error('Could not create PNG.')), 'image/png'));
-      const file = new File([blob], `media-journal-${year}-wrapped.png`, { type: 'image/png' });
+        canvas.toBlob(
+          (value) =>
+            value ? resolve(value) : reject(new Error('Could not create PNG.')),
+          'image/png',
+        ),
+      );
+      const file = new File([blob], `media-journal-${year}-wrapped.png`, {
+        type: 'image/png',
+      });
       if (navigator.share && navigator.canShare?.({ files: [file] })) {
         await navigator.share({ files: [file], title: `My ${year} ${label} Wrapped` });
       } else {
@@ -215,12 +275,16 @@ export default function MediaWrappedPage() {
       }
     } catch (err) {
       if (err instanceof Error && err.name !== 'AbortError') setError(err.message);
-    } finally { setExporting(false); }
+    } finally {
+      setExporting(false);
+    }
   };
 
   return (
     <Box sx={{ pb: 4 }}>
-      <Typography variant="h6" component="h1" fontWeight={600}>Media Wrapped</Typography>
+      <Typography variant="h6" component="h1" fontWeight={600}>
+        Media Wrapped
+      </Typography>
       <Typography variant="body2" color="text.secondary" sx={{ mt: 0.5, mb: 3 }}>
         Create a shareable snapshot of your best or worst media of the year.
       </Typography>
@@ -228,14 +292,39 @@ export default function MediaWrappedPage() {
       <Stack spacing={2.5}>
         <FormControl fullWidth size="small">
           <InputLabel id="wrapped-year-label">Year</InputLabel>
-          <Select labelId="wrapped-year-label" value={year} label="Year" onChange={(event) => { setYear(Number(event.target.value)); setGenerated(false); }}>
-            {years.map((value) => <MenuItem key={value} value={value}>{value}</MenuItem>)}
+          <Select
+            labelId="wrapped-year-label"
+            value={year}
+            label="Year"
+            onChange={(event) => {
+              setYear(Number(event.target.value));
+              setGenerated(false);
+            }}
+          >
+            {years.map((value) => (
+              <MenuItem key={value} value={value}>
+                {value}
+              </MenuItem>
+            ))}
           </Select>
         </FormControl>
 
         <Box>
-          <Typography variant="subtitle2" sx={{ mb: 1 }}>Ranking</Typography>
-          <ToggleButtonGroup exclusive fullWidth size="large" value={ranking} onChange={(_, value: Ranking | null) => { if (value) { setRanking(value); setGenerated(false); } }}>
+          <Typography variant="subtitle2" sx={{ mb: 1 }}>
+            Ranking
+          </Typography>
+          <ToggleButtonGroup
+            exclusive
+            fullWidth
+            size="large"
+            value={ranking}
+            onChange={(_, value: Ranking | null) => {
+              if (value) {
+                setRanking(value);
+                setGenerated(false);
+              }
+            }}
+          >
             <ToggleButton value="top">Top 10</ToggleButton>
             <ToggleButton value="bottom">Bottom 10</ToggleButton>
           </ToggleButtonGroup>
@@ -243,62 +332,231 @@ export default function MediaWrappedPage() {
 
         <FormControl fullWidth size="small">
           <InputLabel id="wrapped-type-label">Media type</InputLabel>
-          <Select labelId="wrapped-type-label" value={mediaTypeId} label="Media type" onChange={(event) => { setMediaTypeId(event.target.value); setGenerated(false); }}>
+          <Select
+            labelId="wrapped-type-label"
+            value={mediaTypeId}
+            label="Media type"
+            onChange={(event) => {
+              setMediaTypeId(event.target.value);
+              setGenerated(false);
+            }}
+          >
             <MenuItem value="all">All Media</MenuItem>
-            {mediaTypes.map((type: MediaType) => <MenuItem key={type.id} value={type.id}>{type.displayName}</MenuItem>)}
+            {mediaTypes.map((type: MediaType) => (
+              <MenuItem key={type.id} value={type.id}>
+                {type.displayName}
+              </MenuItem>
+            ))}
           </Select>
         </FormControl>
 
         <Box>
-          <Typography variant="subtitle2" sx={{ mb: 1 }}>Include</Typography>
-          <ToggleButtonGroup exclusive fullWidth size="small" value={scope} onChange={(_, value: Scope | null) => { if (value) { setScope(value); setGenerated(false); } }}>
+          <Typography variant="subtitle2" sx={{ mb: 1 }}>
+            Include
+          </Typography>
+          <ToggleButtonGroup
+            exclusive
+            fullWidth
+            size="small"
+            value={scope}
+            onChange={(_, value: Scope | null) => {
+              if (value) {
+                setScope(value);
+                setGenerated(false);
+              }
+            }}
+          >
             <ToggleButton value="completed">Everything completed</ToggleButton>
             <ToggleButton value="released">Released this year</ToggleButton>
           </ToggleButtonGroup>
-          <Typography variant="caption" color="text.secondary" display="block" sx={{ mt: 1 }}>
-            Released this year only includes entries both released and completed in {year}.
+          <Typography
+            variant="caption"
+            color="text.secondary"
+            display="block"
+            sx={{ mt: 1 }}
+          >
+            Released this year only includes entries both released and completed in {year}
+            .
           </Typography>
         </Box>
 
-        <Button variant="contained" onClick={generate} startIcon={<AutoAwesomeOutlinedIcon />} sx={{ bgcolor: accent, '&:hover': { bgcolor: accent, filter: 'brightness(0.9)' } }}>
+        <Button
+          variant="contained"
+          onClick={generate}
+          startIcon={<AutoAwesomeOutlinedIcon />}
+          sx={{
+            bgcolor: accent,
+            '&:hover': { bgcolor: accent, filter: 'brightness(0.9)' },
+          }}
+        >
           Generate Wrapped
         </Button>
 
         {generated && (
           <Stack spacing={2}>
-            <Alert severity={rankedEntries.length === 0 ? 'info' : rankedEntries.length < 10 ? 'warning' : 'success'}>
-              {rankedEntries.length === 0 ? 'No rated completed entries match these settings.' : `Your ${ranking === 'top' ? 'Top' : 'Bottom'} ${rankedEntries.length} ${label.toLowerCase()} for ${year}.`}
+            <Alert
+              severity={
+                rankedEntries.length === 0
+                  ? 'info'
+                  : rankedEntries.length < 10
+                    ? 'warning'
+                    : 'success'
+              }
+            >
+              {rankedEntries.length === 0
+                ? 'No rated completed entries match these settings.'
+                : `Your ${ranking === 'top' ? 'Top' : 'Bottom'} ${rankedEntries.length} ${label.toLowerCase()} for ${year}.`}
             </Alert>
             {rankedEntries.length > 0 && (
               <>
-                <Paper variant="outlined" sx={{ p: 1.5, bgcolor: '#1f1f1f', borderRadius: 3, borderColor: 'rgba(255,255,255,0.24)' }}>
-                  <Box sx={{ p: 2, borderRadius: 2, bgcolor: '#1f1f1f', color: '#fff', border: '1px solid rgba(255,255,255,.24)' }}>
-                    <Typography sx={{ color: '#07fa9d', fontWeight: 800, letterSpacing: 1 }}>MEDIA JOURNAL</Typography>
-                    <Typography sx={{ fontSize: { xs: 38, sm: 52 }, fontWeight: 900, lineHeight: 1.1 }}>MY {year}</Typography>
-                    <Typography sx={{ color: '#07fa9d', fontWeight: 800, fontSize: 22 }}>{label.toUpperCase()} WRAPPED</Typography>
-                    <Typography variant="caption" sx={{ opacity: 0.8 }}>{ranking === 'top' ? 'TOP' : 'BOTTOM'} 10 • {scope === 'released' ? 'RELEASED & COMPLETED' : 'COMPLETED'} IN {year}</Typography>
+                <Paper
+                  variant="outlined"
+                  sx={{
+                    p: 1.5,
+                    bgcolor: '#1f1f1f',
+                    borderRadius: 3,
+                    borderColor: 'rgba(255,255,255,0.24)',
+                  }}
+                >
+                  <Box
+                    sx={{
+                      p: 2,
+                      borderRadius: 2,
+                      bgcolor: '#1f1f1f',
+                      color: '#fff',
+                      border: '1px solid rgba(255,255,255,.24)',
+                    }}
+                  >
+                    <Typography
+                      sx={{ color: '#07fa9d', fontWeight: 800, letterSpacing: 1 }}
+                    >
+                      MEDIA JOURNAL
+                    </Typography>
+                    <Typography
+                      sx={{
+                        fontSize: { xs: 38, sm: 52 },
+                        fontWeight: 900,
+                        lineHeight: 1.1,
+                      }}
+                    >
+                      MY {year}
+                    </Typography>
+                    <Typography sx={{ color: '#07fa9d', fontWeight: 800, fontSize: 22 }}>
+                      {label.toUpperCase()} WRAPPED
+                    </Typography>
+                    <Typography variant="caption" sx={{ opacity: 0.8 }}>
+                      {ranking === 'top' ? 'TOP' : 'BOTTOM'} 10 •{' '}
+                      {scope === 'released' ? 'RELEASED & COMPLETED' : 'COMPLETED'} IN{' '}
+                      {year}
+                    </Typography>
                   </Box>
-                  <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(5, minmax(0, 1fr))', gap: { xs: 0.75, sm: 1.5 }, p: { xs: 1, sm: 2 }, bgcolor: accent, borderRadius: 2 }}>
+                  <Box
+                    sx={{
+                      display: 'grid',
+                      gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
+                      gap: { xs: 0.75, sm: 1.5 },
+                      p: { xs: 1, sm: 2 },
+                      bgcolor: accent,
+                      borderRadius: 2,
+                    }}
+                  >
                     {rankedEntries.map((entry, index) => {
                       const type = mediaTypes.find((item) => item.id === entry.mediaType);
                       const src = getEntryImageUrl(entry, 'poster');
                       return (
                         <Box key={entry.id} sx={{ minWidth: 0, textAlign: 'center' }}>
-                          <Typography sx={{ color: 'white', fontWeight: 800, fontSize: { xs: 16, sm: 24 }, mb: 0.5 }}>{index + 1}.</Typography>
-                          {src ? <Box component="img" src={src} alt={entry.title} sx={{ display: 'block', width: '100%', aspectRatio: '2 / 3', objectFit: 'cover', borderRadius: 1.5, border: '1px solid rgba(255,255,255,.35)' }} /> :
-                            <Box sx={{ width: '100%', aspectRatio: '2 / 3', borderRadius: 1.5, bgcolor: 'rgba(0,0,0,.35)', display: 'grid', placeItems: 'center', p: 0.5 }}><Typography variant="caption">{entry.title}</Typography></Box>}
-                          <Box sx={{ mt: 0.5, py: 0.5, borderRadius: 5, bgcolor: '#e50918', color: '#fff', fontWeight: 900, fontSize: { xs: 12, sm: 18 } }}>{entry.rating?.toFixed(1)}</Box>
-                          {isAll && <Typography variant="caption" sx={{ color: type?.colour ?? 'white' }}>{type?.displayName}</Typography>}
+                          <Typography
+                            sx={{
+                              color: 'white',
+                              fontWeight: 800,
+                              fontSize: { xs: 16, sm: 24 },
+                              mb: 0.5,
+                            }}
+                          >
+                            {index + 1}.
+                          </Typography>
+                          {src ? (
+                            <Box
+                              component="img"
+                              src={src}
+                              alt={entry.title}
+                              sx={{
+                                display: 'block',
+                                width: '100%',
+                                aspectRatio: '2 / 3',
+                                objectFit: 'cover',
+                                borderRadius: 1.5,
+                                border: '1px solid rgba(255,255,255,.35)',
+                              }}
+                            />
+                          ) : (
+                            <Box
+                              sx={{
+                                width: '100%',
+                                aspectRatio: '2 / 3',
+                                borderRadius: 1.5,
+                                bgcolor: 'rgba(0,0,0,.35)',
+                                display: 'grid',
+                                placeItems: 'center',
+                                p: 0.5,
+                              }}
+                            >
+                              <Typography variant="caption">{entry.title}</Typography>
+                            </Box>
+                          )}
+                          <Box
+                            sx={{
+                              mt: 0.5,
+                              py: 0.5,
+                              borderRadius: 5,
+                              bgcolor: '#e50918',
+                              color: '#fff',
+                              fontWeight: 900,
+                              fontSize: { xs: 12, sm: 18 },
+                            }}
+                          >
+                            {entry.rating?.toFixed(1)}
+                          </Box>
+                          {isAll && (
+                            <Typography
+                              variant="caption"
+                              sx={{ color: type?.colour ?? 'white' }}
+                            >
+                              {type?.displayName}
+                            </Typography>
+                          )}
                         </Box>
                       );
                     })}
                   </Box>
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', bgcolor: '#1f1f1f', borderRadius: 2, px: 2, py: 1 }}>
-                    <Typography sx={{ color: '#07fa9d', fontWeight: 800 }}>MEDIA JOURNAL</Typography>
-                    <Typography variant="caption" color="grey.400">YOUR YEAR IN MEDIA</Typography>
+                  <Box
+                    sx={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      bgcolor: '#1f1f1f',
+                      borderRadius: 2,
+                      px: 2,
+                      py: 1,
+                    }}
+                  >
+                    <Typography sx={{ color: '#07fa9d', fontWeight: 800 }}>
+                      MEDIA JOURNAL
+                    </Typography>
+                    <Typography variant="caption" color="grey.400">
+                      YOUR YEAR IN MEDIA
+                    </Typography>
                   </Box>
                 </Paper>
-                <Button variant="contained" startIcon={<DownloadOutlinedIcon />} onClick={() => void exportPng()} disabled={exporting} sx={{ bgcolor: accent, '&:hover': { bgcolor: accent, filter: 'brightness(0.9)' } }}>
+                <Button
+                  variant="contained"
+                  startIcon={<DownloadOutlinedIcon />}
+                  onClick={() => void exportPng()}
+                  disabled={exporting}
+                  sx={{
+                    bgcolor: accent,
+                    '&:hover': { bgcolor: accent, filter: 'brightness(0.9)' },
+                  }}
+                >
                   {exporting ? 'Preparing image…' : 'Share / Save PNG'}
                 </Button>
               </>
