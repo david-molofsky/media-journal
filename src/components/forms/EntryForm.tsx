@@ -25,6 +25,7 @@ import { ComicEventReadingList } from './ComicEventReadingList';
 import { previousConsumption } from '@/utils/repeatDetection';
 import { mediaEntrySchema, getMetadataSchema } from '@/services/validation/entrySchemas';
 import { getIssueDetails } from '@/services/metadata/comicVineService';
+import { getTVSeasonReleaseDate } from '@/services/metadata/tmdbService';
 import {
   reSearchEntry,
   hasReSearch,
@@ -481,6 +482,36 @@ export function EntryForm({
   const isComicEvent = String(comicSubtype) === 'Event';
   const episodeStart = watch('metadata.episodeStart' as 'metadata');
   const episodeEnd = watch('metadata.episodeEnd' as 'metadata');
+  const seasonNumber = watch('metadata.seasonNumber' as 'metadata');
+  const tmdbId = watch('metadata.tmdbId' as 'metadata');
+  const releaseDate = watch('metadata.releaseDate' as 'metadata');
+
+  // TV entries represent a season, not the series as a whole. Once a
+  // season number is known, fill that season's own premiere date from TMDB.
+  // Never overwrite a date the user has already entered.
+  useEffect(() => {
+    if (
+      mediaType.id !== 'tv' ||
+      typeof tmdbId !== 'string' ||
+      typeof seasonNumber !== 'number' ||
+      seasonNumber < 1 ||
+      typeof releaseDate === 'string' && releaseDate.length > 0
+    ) return;
+    let cancelled = false;
+    getTVSeasonReleaseDate(tmdbId, seasonNumber)
+      .then((date) => {
+        if (!cancelled && date && !getValues('metadata.releaseDate')) {
+          setValue('metadata.releaseDate' as 'metadata', date as unknown as EntryMetadata, {
+            shouldDirty: true,
+            shouldValidate: true,
+          });
+        }
+      })
+      .catch(() => {
+        // Season dates remain manually editable if TMDB has no record.
+      });
+    return () => { cancelled = true; };
+  }, [mediaType.id, tmdbId, seasonNumber, releaseDate, getValues, setValue]);
   // Poster only ever renders here, in Edit Entry — never in the Library
   // card or grid (Settings > Metadata auto-fill explains why). Also only
   // relevant for Film/TV, the only types TMDB auto-fill touches.
@@ -1304,6 +1335,20 @@ export function EntryForm({
             <Typography variant="subtitle2" color="text.secondary">
               Media Details
             </Typography>
+            <Controller
+              name={'metadata.releaseDate' as 'metadata'}
+              control={control}
+              render={({ field, fieldState }) => (
+                <EntryDatePicker
+                  label={mediaType.id === 'tv' ? 'Season Release Date' : 'Release Date'}
+                  value={typeof field.value === 'string' ? field.value : undefined}
+                  onChange={field.onChange}
+                  onBlur={field.onBlur}
+                  error={Boolean(fieldState.error)}
+                  helperText={fieldState.error?.message}
+                />
+              )}
+            />
             {mediaType.id === 'comic' && (
               <Stack spacing={1}>
                 <Typography variant="body2" color="text.secondary" fontWeight={600}>
