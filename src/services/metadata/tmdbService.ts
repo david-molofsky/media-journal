@@ -485,7 +485,6 @@ export async function getTVDetails(
     autofillProductionCompany,
     autofillTvStatus,
     autofillPoster,
-    autofillReleaseDate,
     autofillImdbLink,
   ] = await Promise.all([
     getSetting('autofillOverview', true),
@@ -493,7 +492,6 @@ export async function getTVDetails(
     getSetting('autofillProductionCompany', true),
     getSetting('autofillTvStatus', true),
     getSetting('autofillPoster', true),
-    getSetting('autofillReleaseDate', true),
     getSetting('autofillImdbLink', true),
   ]);
 
@@ -504,13 +502,24 @@ export async function getTVDetails(
     fields['network'] = data.networks[0].name;
   if (autofillTvStatus && data.status) fields['tvStatus'] = data.status;
   if (autofillPoster && data.poster_path) fields['posterPath'] = data.poster_path;
-  if (autofillReleaseDate && data.first_air_date)
-    fields['releaseDate'] = data.first_air_date;
   if (autofillImdbLink && data.external_ids?.imdb_id) {
     fields['imdbUrl'] = `https://www.imdb.com/title/${data.external_ids.imdb_id}/`;
   }
 
   return { title: data.name, fields, genres: extractGenres(data.genres) };
+}
+
+/** Returns the premiere date for one specific TV season (not the parent series). */
+export async function getTVSeasonReleaseDate(
+  tmdbId: string,
+  seasonNumber: number,
+): Promise<string | undefined> {
+  if (!Number.isInteger(seasonNumber) || seasonNumber < 1) return undefined;
+  if (!(await getSetting('autofillReleaseDate', true))) return undefined;
+  const season = await tmdbGet<{ air_date?: string }>(
+    `/tv/${tmdbId}/season/${seasonNumber}?language=en-US`,
+  );
+  return season.air_date || undefined;
 }
 
 // ── IMDb id lookup (used by IMDb import — direct ID matching rather

@@ -62,6 +62,8 @@ export type ValidatedMediaEntry = z.infer<typeof mediaEntrySchema>;
  * configuration-driven rather than requiring a code change per type.
  */
 const bookMetadataSchema = z.object({
+  // Shared editable publication/release date; TV stores the selected season's premiere.
+  releaseDate: z.string().optional(),
   author: z.string().optional(),
   series: z.string().optional(),
   volume: z.string().optional(),
@@ -121,6 +123,8 @@ const audiobookMetadataSchema = bookMetadataSchema.extend({
 });
 
 const filmMetadataSchema = z.object({
+  // Shared editable publication/release date; TV stores the selected season's premiere.
+  releaseDate: z.string().optional(),
   director: z.string().optional(),
   screenwriter: z.string().optional(),
   cast: z.string().optional(),
@@ -134,10 +138,6 @@ const filmMetadataSchema = z.object({
   series: z.string().optional(),
   overview: z.string().max(2000).optional(),
   posterPath: z.string().optional(),
-  // TMDB auto-fill — full ISO `yyyy-mm-dd`, unlike Open Library's
-  // year-only `releaseYear` on Books (TMDB's release_date is a full
-  // date). Rendered via EntryDatePicker like Started/Completed dates.
-  releaseDate: z.string().optional(),
   // TMDB auto-fill — read-only "IMDb" link shown next to the poster
   // in EntryForm (see chat). Same bespoke-field reasoning as
   // overview/posterPath above: not in defaultMediaTypes.ts's
@@ -160,6 +160,8 @@ const filmMetadataSchema = z.object({
 });
 
 const tvMetadataSchema = z.object({
+  // Shared editable publication/release date; TV stores the selected season's premiere.
+  releaseDate: z.string().optional(),
   seasonNumber: z.coerce.number().min(1, 'Season number must be at least 1').optional(),
   episodeStart: z.coerce.number().min(1, 'Episode must be at least 1').optional(),
   episodeEnd: z.coerce.number().min(1, 'Episode must be at least 1').optional(),
@@ -175,9 +177,6 @@ const tvMetadataSchema = z.object({
   overview: z.string().max(2000).optional(),
   posterPath: z.string().optional(),
   // TMDB auto-fill — see matching comment on filmMetadataSchema.
-  // Sourced from `first_air_date` rather than `release_date` for TV.
-  releaseDate: z.string().optional(),
-  // TMDB auto-fill — see matching comment on filmMetadataSchema.
   imdbUrl: z.string().optional(),
   // Shared-link support — see matching comment on filmMetadataSchema.
   tmdbId: z.string().optional(),
@@ -188,6 +187,8 @@ const tvMetadataSchema = z.object({
 
 const comicMetadataSchema = z
   .object({
+    // Shared editable publication/release date; TV stores the selected season's premiere.
+    releaseDate: z.string().optional(),
     series: z.string().optional(),
     // Event-linked entries can legitimately have no numeric issue number.
     // Older tracker records stored that blank value as 0; normalise it to
@@ -274,6 +275,8 @@ const comicMetadataSchema = z
  * no longer a config-only media type.
  */
 const animeMetadataSchema = z.object({
+  // Shared editable publication/release date; TV stores the selected season's premiere.
+  releaseDate: z.string().optional(),
   studio: z.string().optional(),
   format: z.string().optional(),
   source: z.string().optional(),
@@ -297,6 +300,8 @@ const animeMetadataSchema = z.object({
  * save — this is no longer a config-only media type.
  */
 const mangaMetadataSchema = z.object({
+  // Shared editable publication/release date; TV stores the selected season's premiere.
+  releaseDate: z.string().optional(),
   author: z.string().optional(),
   series: z.string().optional(),
   volumeNumber: z.coerce.number().min(1, 'Volume number must be at least 1').optional(),
@@ -325,6 +330,8 @@ const mangaMetadataSchema = z.object({
  * stripped on save — same pattern as posterPath on filmMetadataSchema.
  */
 const podcastMetadataSchema = z.object({
+  // Shared editable publication/release date; TV stores the selected season's premiere.
+  releaseDate: z.string().optional(),
   source: z.string().optional(),
   seasonNumber: z.coerce.number().min(1, 'Season number must be at least 1').optional(),
   episodeNumber: z.coerce.number().min(1, 'Episode number must be at least 1').optional(),
@@ -346,6 +353,8 @@ const podcastMetadataSchema = z.object({
  * fields.
  */
 const gameMetadataSchema = z.object({
+  // Shared editable publication/release date; TV stores the selected season's premiere.
+  releaseDate: z.string().optional(),
   source: z.string().optional(),
   platform: z.string().optional(),
   developer: z.string().optional(),

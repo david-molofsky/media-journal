@@ -91,6 +91,11 @@ function mapVolume(volume: GoogleBooksVolume): SearchResult {
   const fields: Record<string, string> = {};
   if (author) fields['author'] = author;
   if (year) fields['releaseYear'] = year;
+  // Preserve the precision supplied by Google Books; a year-only value
+  // remains in releaseYear rather than inventing a month/day.
+  if (info.publishedDate && /^\d{4}-\d{2}-\d{2}$/.test(info.publishedDate)) {
+    fields['releaseDate'] = info.publishedDate;
+  }
   if (isbn) fields['isbn'] = isbn;
   if (info.description) fields['overview'] = info.description.slice(0, 2000);
   if (info.pageCount) fields['pageCount'] = String(info.pageCount);
@@ -136,7 +141,10 @@ async function fetchGoogleBooksPage(
  * searchGoogleBooksPage below, once the primary source is exhausted;
  * see MetadataSearch.tsx's cross-source continuation logic.
  */
-export async function searchGoogleBooks(title: string, author = ''): Promise<SearchResult[]> {
+export async function searchGoogleBooks(
+  title: string,
+  author = '',
+): Promise<SearchResult[]> {
   return (await fetchGoogleBooksPage(title, author, 0)).results;
 }
 
