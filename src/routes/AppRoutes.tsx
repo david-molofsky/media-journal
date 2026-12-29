@@ -40,6 +40,7 @@ export function AppRoutes() {
           <Route path={ROUTES.settings} element={<SettingsPage />} />
           <Route path={ROUTES.integrations} element={<IntegrationsPage />} />
           <Route path={ROUTES.reminders} element={<RemindersPage />} />
+          <Route path={ROUTES.mediaWrapped} element={<MediaWrappedPage />} />
           <Route path={ROUTES.malCallback} element={<MalCallbackPage />} />
           <Route path={ROUTES.traktCallback} element={<TraktCallbackPage />} />
           <Route path="*" element={<Navigate to={ROUTES.dashboard} replace />} />
