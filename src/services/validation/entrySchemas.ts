@@ -138,10 +138,6 @@ const filmMetadataSchema = z.object({
   series: z.string().optional(),
   overview: z.string().max(2000).optional(),
   posterPath: z.string().optional(),
-  // TMDB auto-fill — full ISO `yyyy-mm-dd`, unlike Open Library's
-  // year-only `releaseYear` on Books (TMDB's release_date is a full
-  // date). Rendered via EntryDatePicker like Started/Completed dates.
-  releaseDate: z.string().optional(),
   // TMDB auto-fill — read-only "IMDb" link shown next to the poster
   // in EntryForm (see chat). Same bespoke-field reasoning as
   // overview/posterPath above: not in defaultMediaTypes.ts's
@@ -180,9 +176,6 @@ const tvMetadataSchema = z.object({
   series: z.string().optional(),
   overview: z.string().max(2000).optional(),
   posterPath: z.string().optional(),
-  // TMDB auto-fill — see matching comment on filmMetadataSchema.
-  // Sourced from `first_air_date` rather than `release_date` for TV.
-  releaseDate: z.string().optional(),
   // TMDB auto-fill — see matching comment on filmMetadataSchema.
   imdbUrl: z.string().optional(),
   // Shared-link support — see matching comment on filmMetadataSchema.
