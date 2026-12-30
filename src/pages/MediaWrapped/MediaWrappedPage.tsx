@@ -212,12 +212,18 @@ export default function MediaWrappedPage() {
   const [releaseYears, setReleaseYears] = useState<string[]>([]);
   const [statuses, setStatuses] = useState<string[]>(['completed']);
   const [typeIds, setTypeIds] = useState<string[]>([]);
+  const [excludedTypeIds, setExcludedTypeIds] = useState<string[]>([]);
   const [tags, setTags] = useState<string[]>([]);
+  const [excludedTags, setExcludedTags] = useState<string[]>([]);
   const [genres, setGenres] = useState<string[]>([]);
+  const [excludedGenres, setExcludedGenres] = useState<string[]>([]);
   const [sources, setSources] = useState<string[]>([]);
+  const [excludedSources, setExcludedSources] = useState<string[]>([]);
   const [ratings, setRatings] = useState<string[]>([]);
   const [watchedWith, setWatchedWith] = useState<string[]>([]);
+  const [excludedWatchedWith, setExcludedWatchedWith] = useState<string[]>([]);
   const [recommendedBy, setRecommendedBy] = useState<string[]>([]);
+  const [excludedRecommendedBy, setExcludedRecommendedBy] = useState<string[]>([]);
   const [searchText, setSearchText] = useState('');
   const [generated, setGenerated] = useState(false);
   const [exporting, setExporting] = useState(false);
@@ -239,8 +245,8 @@ export default function MediaWrappedPage() {
   const tagOptions = optionsFrom(entries.flatMap((entry) => entry.tags ?? []));
   const genreOptions = optionsFrom(entries.flatMap((entry) => entry.genres ?? []));
   const sourceOptions = optionsFrom(entries.map((entry) => String(entry.metadata.source ?? '')));
-  const watchedWithOptions = optionsFrom(entries.flatMap((entry) => { const v = entry.metadata.watchedWith; return Array.isArray(v) ? v.map(String) : typeof v === 'string' ? [v] : []; }));
-  const recommendedByOptions = optionsFrom(entries.flatMap((entry) => { const v = entry.metadata.recommendedBy; return Array.isArray(v) ? v.map(String) : typeof v === 'string' ? [v] : []; }));
+  const watchedWithOptions = optionsFrom(entries.flatMap((entry) => { const v = entry.watchedWith; return Array.isArray(v) ? v.map(String) : typeof v === 'string' ? [v] : []; }));
+  const recommendedByOptions = optionsFrom(entries.flatMap((entry) => { const v = entry.recommendedBy; return Array.isArray(v) ? v.map(String) : typeof v === 'string' ? [v] : []; }));
   const releaseYearOptions = optionsFrom(entries.map((entry) => { const v = releaseYear(entry); return v === undefined ? '' : String(v); }));
   const ratingOptions = optionsFrom(entries.map((entry) => entry.rating === undefined ? '' : String(entry.rating)));
   const rankedEntries = useMemo(() => {
@@ -249,26 +255,32 @@ export default function MediaWrappedPage() {
       if (!completed || !statuses.includes(entry.status) || Number(completed.getFullYear()) !== year) return false;
       if (month && String(completed.getMonth() + 1) !== month) return false;
       if (typeIds.length && !typeIds.includes(entry.mediaType)) return false;
+      if (excludedTypeIds.includes(entry.mediaType)) return false;
       if (!isAll && entry.mediaType !== mediaTypeId) return false;
       const released = releaseYear(entry);
       if (scope === 'released' && released !== year) return false;
       if (releaseYears.length && !releaseYears.includes(released === undefined ? 'unknown' : String(released))) return false;
       if (tags.length && !tags.every((v) => (entry.tags ?? []).includes(v))) return false;
+      if (excludedTags.some((v) => (entry.tags ?? []).includes(v))) return false;
       if (genres.length && !genres.every((v) => (entry.genres ?? []).includes(v))) return false;
+      if (excludedGenres.some((v) => (entry.genres ?? []).includes(v))) return false;
       if (sources.length && !sources.includes(String(entry.metadata.source ?? ''))) return false;
+      if (excludedSources.includes(String(entry.metadata.source ?? ''))) return false;
       if (ratings.length && !ratings.includes(entry.rating === undefined ? 'none' : String(entry.rating))) return false;
       const w = entry.metadata.watchedWith;
       const wv = Array.isArray(w) ? w.map(String) : typeof w === 'string' ? [w] : [];
       if (watchedWith.length && !watchedWith.some((v) => wv.includes(v))) return false;
+      if (excludedWatchedWith.some((v) => wv.includes(v))) return false;
       const r = entry.metadata.recommendedBy;
       const rv = Array.isArray(r) ? r.map(String) : typeof r === 'string' ? [r] : [];
       if (recommendedBy.length && !recommendedBy.some((v) => rv.includes(v))) return false;
+      if (excludedRecommendedBy.some((v) => rv.includes(v))) return false;
       if (searchText && !entry.title.toLowerCase().includes(searchText.toLowerCase())) return false;
       return entry.rating !== undefined;
     });
     eligible.sort((a, b) => ranking === 'top' ? (b.rating ?? 0) - (a.rating ?? 0) || a.title.localeCompare(b.title) : (a.rating ?? 0) - (b.rating ?? 0) || a.title.localeCompare(b.title));
     return eligible.slice(0, 10);
-  }, [entries, year, isAll, mediaTypeId, scope, ranking, month, releaseYears, statuses, typeIds, tags, genres, sources, ratings, watchedWith, recommendedBy, searchText]);
+  }, [entries, year, isAll, mediaTypeId, scope, ranking, month, releaseYears, statuses, typeIds, tags, genres, sources, ratings, watchedWith, recommendedBy, searchText, excludedTypeIds, excludedTags, excludedGenres, excludedSources, excludedWatchedWith, excludedRecommendedBy]);
 
   const generate = () => {
     setGenerated(true);
@@ -339,6 +351,7 @@ export default function MediaWrappedPage() {
         <FormControl fullWidth size="small"><InputLabel id="wrapped-month-label">Completion month</InputLabel><Select labelId="wrapped-month-label" label="Completion month" value={month} onChange={(event) => { setMonth(event.target.value); setGenerated(false); }}><MenuItem value="">Any month</MenuItem>{Array.from({length:12}, (_,i) => <MenuItem key={i+1} value={String(i+1)}>{new Date(2000,i,1).toLocaleString('en-GB',{month:'long'})}</MenuItem>)}</Select></FormControl>
         <FormControl fullWidth size="small"><InputLabel id="wrapped-status-label">Status</InputLabel><Select multiple labelId="wrapped-status-label" label="Status" value={statuses} onChange={(event) => { setStatuses(event.target.value as string[]); setGenerated(false); }}><MenuItem value="wishlist">Wishlist</MenuItem><MenuItem value="in_progress">In Progress</MenuItem><MenuItem value="completed">Completed</MenuItem></Select></FormControl>
         <FormControl fullWidth size="small"><InputLabel id="wrapped-extra-types-label">Additional media types</InputLabel><Select multiple labelId="wrapped-extra-types-label" label="Additional media types" value={typeIds} onChange={(event) => { setTypeIds(event.target.value as string[]); setGenerated(false); }}>{mediaTypes.map((type) => <MenuItem key={type.id} value={type.id}>{type.displayName}</MenuItem>)}</Select></FormControl>
+        {[{id:'type-exclude',label:'Exclude media types',value:excludedTypeIds,set:setExcludedTypeIds,options:mediaTypes.map((v) => v.id)},{id:'tag-exclude',label:'Exclude tags',value:excludedTags,set:setExcludedTags,options:tagOptions},{id:'genre-exclude',label:'Exclude genres',value:excludedGenres,set:setExcludedGenres,options:genreOptions},{id:'source-exclude',label:'Exclude sources',value:excludedSources,set:setExcludedSources,options:sourceOptions},{id:'watched-exclude',label:'Exclude watched with',value:excludedWatchedWith,set:setExcludedWatchedWith,options:watchedWithOptions},{id:'recommended-exclude',label:'Exclude recommended by',value:excludedRecommendedBy,set:setExcludedRecommendedBy,options:recommendedByOptions}].map((filter) => <FormControl key={filter.id} fullWidth size="small"><InputLabel id={'wrapped-'+filter.id+'-label'}>{filter.label}</InputLabel><Select multiple labelId={'wrapped-'+filter.id+'-label'} label={filter.label} value={filter.value} onChange={(event) => { filter.set(event.target.value as string[]); setGenerated(false); }}>{filter.options.map((option) => <MenuItem key={option} value={option}>{option}</MenuItem>)}</Select></FormControl>)}
         {[{id:'release',label:'Release year',value:releaseYears,set:setReleaseYears,options:[...releaseYearOptions,'unknown']},{id:'tag',label:'Tags',value:tags,set:setTags,options:tagOptions},{id:'genre',label:'Genres',value:genres,set:setGenres,options:genreOptions},{id:'source',label:'Sources',value:sources,set:setSources,options:sourceOptions},{id:'rating',label:'Ratings',value:ratings,set:setRatings,options:[...ratingOptions,'none']},{id:'watched',label:'Watched with',value:watchedWith,set:setWatchedWith,options:watchedWithOptions},{id:'recommended',label:'Recommended by',value:recommendedBy,set:setRecommendedBy,options:recommendedByOptions}].map((filter) => <FormControl key={filter.id} fullWidth size="small"><InputLabel id={'wrapped-'+filter.id+'-label'}>{filter.label}</InputLabel><Select multiple labelId={'wrapped-'+filter.id+'-label'} label={filter.label} value={filter.value} onChange={(event) => { filter.set(event.target.value as string[]); setGenerated(false); }}>{filter.options.map((option) => <MenuItem key={option} value={option}>{option === 'unknown' ? 'Unknown' : option === 'none' ? 'Unrated' : option}</MenuItem>)}</Select></FormControl>)}
         <Box>
           <Typography variant="subtitle2" sx={{ mb: 1 }}>
