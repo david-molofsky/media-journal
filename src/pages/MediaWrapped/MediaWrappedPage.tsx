@@ -271,13 +271,29 @@ export default function MediaWrappedPage() {
     entries.map((entry) => (entry.rating === undefined ? '' : String(entry.rating))),
   );
   const rankedEntries = useMemo(() => {
-    const eligible = entries.filter((entry) => {
+    // Deduplicate inside the selected completion period. For each title and
+    // media type, retain the most recently completed entry and its rating.
+    const latestByTitleAndType = new Map<string, MediaEntry>();
+    entries.forEach((entry) => {
       const completed = entry.completedDate ? new Date(entry.completedDate) : undefined;
+      if (!completed || Number.isNaN(completed.getTime())) return;
+      if (year !== 'all' && completed.getFullYear() !== year) return;
+
+      const key = `${entry.mediaType}::${entry.title.trim().toLocaleLowerCase()}`;
+      const existing = latestByTitleAndType.get(key);
+      const existingDate = existing?.completedDate
+        ? new Date(existing.completedDate).getTime()
+        : Number.NEGATIVE_INFINITY;
+      if (!existing || completed.getTime() >= existingDate) {
+        latestByTitleAndType.set(key, entry);
+      }
+    });
+
+    const eligible = [...latestByTitleAndType.values()].filter((entry) => {
+      const completed = new Date(entry.completedDate!);
       if (
-        !completed ||
         (statuses.length > 0 && !statuses.includes(entry.status)) ||
-        excludedStatuses.includes(entry.status) ||
-        (year !== 'all' && Number(completed.getFullYear()) !== year)
+        excludedStatuses.includes(entry.status)
       )
         return false;
       if (month && String(completed.getMonth() + 1) !== month) return false;
