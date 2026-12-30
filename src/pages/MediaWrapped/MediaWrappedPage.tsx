@@ -258,7 +258,7 @@ export default function MediaWrappedPage() {
       if (excludedTypeIds.includes(entry.mediaType)) return false;
       if (!isAll && entry.mediaType !== mediaTypeId) return false;
       const released = releaseYear(entry);
-      if (scope === 'released' && released !== year) return false;
+      if (scope === 'released' && year !== 'all' && released !== year) return false;
       if (releaseYears.length && !releaseYears.includes(released === undefined ? 'unknown' : String(released))) return false;
       if (tags.length && !tags.every((v) => (entry.tags ?? []).includes(v))) return false;
       if (excludedTags.some((v) => (entry.tags ?? []).includes(v))) return false;
