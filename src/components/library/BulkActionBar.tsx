@@ -21,6 +21,7 @@ import SourceOutlinedIcon from '@mui/icons-material/SourceOutlined';
 import DownloadOutlinedIcon from '@mui/icons-material/DownloadOutlined';
 import PeopleOutlineIcon from '@mui/icons-material/PeopleOutline';
 import RecommendOutlinedIcon from '@mui/icons-material/RecommendOutlined';
+import RepeatOutlinedIcon from '@mui/icons-material/RepeatOutlined';
 import CloseIcon from '@mui/icons-material/Close';
 import IconButton from '@mui/material/IconButton';
 import {
@@ -34,6 +35,7 @@ import {
   bulkRemoveRecommendedBy,
   bulkSetRating,
   bulkSetSource,
+  bulkSetRepeatConsumption,
 } from '@/services/database/entryService';
 import { TagInput } from '@/components/forms/TagInput';
 import { GenreInput } from '@/components/forms/GenreInput';
@@ -76,6 +78,8 @@ export function BulkActionBar({ selectedIds, onClear }: BulkActionBarProps) {
   const [recommendedByValues, setRecommendedByValues] = useState<string[]>([]);
   const [sourceOpen, setSourceOpen] = useState(false);
   const [sourceValue, setSourceValue] = useState('');
+  const [repeatOpen, setRepeatOpen] = useState(false);
+  const [repeatValue, setRepeatValue] = useState<boolean>(true);
   const [rateOpen, setRateOpen] = useState(false);
   const [rateValue, setRateValue] = useState<number>(7);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -277,7 +281,15 @@ export function BulkActionBar({ selectedIds, onClear }: BulkActionBarProps) {
           </Button>
           <Button
             size="small"
-            startIcon={<StarOutlineIcon />}
+            startIcon={<RepeatOutlinedIcon />}
+            onClick={() => setRepeatOpen(true)}
+            sx={{ color: 'inherit', flexShrink: 0 }}
+          >
+            Rewatch / Reread
+          </Button>
+          <Button
+            size="small"
+            startIcon={<StarOutlineIcon />
             onClick={() => setRateOpen(true)}
             sx={{ color: 'inherit', flexShrink: 0 }}
           >
@@ -571,6 +583,52 @@ export function BulkActionBar({ selectedIds, onClear }: BulkActionBarProps) {
             disabled={recommendedByValues.length === 0}
           >
             {recommendedByMode === 'add' ? 'Add names' : 'Remove names'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Repeat consumption dialog */}
+      <Dialog
+        open={repeatOpen}
+        onClose={() => setRepeatOpen(false)}
+        fullWidth
+        maxWidth="xs"
+      >
+        <DialogTitle>
+          Mark {count} {count === 1 ? 'entry' : 'entries'} as a rewatch / reread?
+        </DialogTitle>
+        <DialogContent>
+          <DialogContentText sx={{ mb: 2 }}>
+            This updates the repeat-consumption flag on every selected entry.
+          </DialogContentText>
+          <ToggleButtonGroup
+            value={String(repeatValue)}
+            exclusive
+            fullWidth
+            size="small"
+            onChange={(_, value: string | null) => {
+              if (value !== null) setRepeatValue(value === 'true');
+            }}
+          >
+            <ToggleButton value="true">Rewatch / reread</ToggleButton>
+            <ToggleButton value="false">First time</ToggleButton>
+          </ToggleButtonGroup>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setRepeatOpen(false)}>Cancel</Button>
+          <Button
+            variant="contained"
+            onClick={async () => {
+              await runWithUndo(
+                selectedIds,
+                () => bulkSetRepeatConsumption(selectedIds, repeatValue),
+                `Updated repeat status on ${count} ${count === 1 ? 'entry' : 'entries'}.`,
+              );
+              setRepeatOpen(false);
+              onClear();
+            }}
+          >
+            Apply
           </Button>
         </DialogActions>
       </Dialog>
