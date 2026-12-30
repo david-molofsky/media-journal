@@ -434,7 +434,10 @@ export default function MediaWrappedPage() {
             value={year === 'all' ? 'all' : String(year)}
             options={[
               { label: 'All-time', value: 'all' },
-              ...years.map((value): FilterChipOption => ({ label: String(value), value: String(value) })),
+              ...years.map((value): FilterChipOption => ({
+                label: String(value),
+                value: String(value),
+              })),
             ]}
             onChange={(value) => {
               if (value) setYear(value === 'all' ? 'all' : Number(value));
@@ -452,7 +455,7 @@ export default function MediaWrappedPage() {
               })),
             ]}
             onChange={(value) => {
-              setMonth(value === 'any' ? '' : value ?? '');
+              setMonth(value === 'any' ? '' : (value ?? ''));
               setGenerated(false);
             }}
           />
@@ -501,7 +504,10 @@ export default function MediaWrappedPage() {
           <MultiFilterChip
             label="Source"
             value={{ include: sources, exclude: excludedSources }}
-            options={sourceOptions.map((value): FilterChipOption => ({ label: value, value }))}
+            options={sourceOptions.map((value): FilterChipOption => ({
+              label: value,
+              value,
+            }))}
             onChange={(value: TriStateSelection) => {
               setSources(value.include);
               setExcludedSources(value.exclude);
@@ -512,7 +518,10 @@ export default function MediaWrappedPage() {
             label="Rating"
             value={ratings[0]}
             options={[
-              ...ratingOptions.map((value): FilterChipOption => ({ label: value, value })),
+              ...ratingOptions.map((value): FilterChipOption => ({
+                label: value,
+                value,
+              })),
               { label: 'Unrated', value: 'none' },
             ]}
             onChange={(value) => {
@@ -523,7 +532,10 @@ export default function MediaWrappedPage() {
           <MultiFilterChip
             label="Genre"
             value={{ include: genres, exclude: excludedGenres }}
-            options={genreOptions.map((value): FilterChipOption => ({ label: value, value }))}
+            options={genreOptions.map((value): FilterChipOption => ({
+              label: value,
+              value,
+            }))}
             onChange={(value: TriStateSelection) => {
               setGenres(value.include);
               setExcludedGenres(value.exclude);
@@ -533,7 +545,10 @@ export default function MediaWrappedPage() {
           <MultiFilterChip
             label="Tag"
             value={{ include: tags, exclude: excludedTags }}
-            options={tagOptions.map((value): FilterChipOption => ({ label: value, value }))}
+            options={tagOptions.map((value): FilterChipOption => ({
+              label: value,
+              value,
+            }))}
             onChange={(value: TriStateSelection) => {
               setTags(value.include);
               setExcludedTags(value.exclude);
@@ -544,7 +559,10 @@ export default function MediaWrappedPage() {
             label="Release Year"
             value={releaseYears[0]}
             options={[
-              ...releaseYearOptions.map((value): FilterChipOption => ({ label: value, value })),
+              ...releaseYearOptions.map((value): FilterChipOption => ({
+                label: value,
+                value,
+              })),
               { label: 'Unknown', value: 'unknown' },
             ]}
             onChange={(value) => {
@@ -555,7 +573,10 @@ export default function MediaWrappedPage() {
           <MultiFilterChip
             label="Watched With"
             value={{ include: watchedWith, exclude: excludedWatchedWith }}
-            options={watchedWithOptions.map((value): FilterChipOption => ({ label: value, value }))}
+            options={watchedWithOptions.map((value): FilterChipOption => ({
+              label: value,
+              value,
+            }))}
             onChange={(value: TriStateSelection) => {
               setWatchedWith(value.include);
               setExcludedWatchedWith(value.exclude);
@@ -565,7 +586,10 @@ export default function MediaWrappedPage() {
           <MultiFilterChip
             label="Recommended By"
             value={{ include: recommendedBy, exclude: excludedRecommendedBy }}
-            options={recommendedByOptions.map((value): FilterChipOption => ({ label: value, value }))}
+            options={recommendedByOptions.map((value): FilterChipOption => ({
+              label: value,
+              value,
+            }))}
             onChange={(value: TriStateSelection) => {
               setRecommendedBy(value.include);
               setExcludedRecommendedBy(value.exclude);
