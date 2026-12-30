@@ -588,7 +588,12 @@ export function BulkActionBar({ selectedIds, onClear }: BulkActionBarProps) {
       </Dialog>
 
       {/* Repeat consumption dialog */}
-      <Dialog open={repeatOpen} onClose={() => setRepeatOpen(false)} fullWidth maxWidth="xs">
+      <Dialog
+        open={repeatOpen}
+        onClose={() => setRepeatOpen(false)}
+        fullWidth
+        maxWidth="xs"
+      >
         <DialogTitle>
           Repeat status for {count} {count === 1 ? 'entry' : 'entries'}
         </DialogTitle>
@@ -684,9 +689,8 @@ export function BulkActionBar({ selectedIds, onClear }: BulkActionBarProps) {
         </DialogTitle>
         <DialogContent>
           <DialogContentText>
-            This removes{' '}
-            {count === 1 ? 'this entry' : `these ${count} entries`} from your library.
-            You can undo the deletion for a short time.
+            This removes {count === 1 ? 'this entry' : `these ${count} entries`} from your
+            library. You can undo the deletion for a short time.
           </DialogContentText>
         </DialogContent>
         <DialogActions>
