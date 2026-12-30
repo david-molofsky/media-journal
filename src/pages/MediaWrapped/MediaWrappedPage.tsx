@@ -212,6 +212,7 @@ export default function MediaWrappedPage() {
   const [month, setMonth] = useState('');
   const [releaseYears, setReleaseYears] = useState<string[]>([]);
   const [statuses, setStatuses] = useState<string[]>(['completed']);
+  const [excludedStatuses, setExcludedStatuses] = useState<string[]>([]);
   const [typeIds, setTypeIds] = useState<string[]>([]);
   const [excludedTypeIds, setExcludedTypeIds] = useState<string[]>([]);
   const [tags, setTags] = useState<string[]>([]);
@@ -274,7 +275,8 @@ export default function MediaWrappedPage() {
       const completed = entry.completedDate ? new Date(entry.completedDate) : undefined;
       if (
         !completed ||
-        !statuses.includes(entry.status) ||
+        (statuses.length > 0 && !statuses.includes(entry.status)) ||
+        excludedStatuses.includes(entry.status) ||
         (year !== 'all' && Number(completed.getFullYear()) !== year)
       )
         return false;
@@ -331,6 +333,7 @@ export default function MediaWrappedPage() {
     month,
     releaseYears,
     statuses,
+    excludedStatuses,
     typeIds,
     tags,
     genres,
@@ -439,7 +442,7 @@ export default function MediaWrappedPage() {
           />
           <MultiFilterChip
             label="Status"
-            value={{ include: statuses, exclude: [] }}
+            value={{ include: statuses, exclude: excludedStatuses }}
             options={[
               { label: 'Wishlist', value: 'wishlist' },
               { label: 'In Progress', value: 'in_progress' },
@@ -447,6 +450,7 @@ export default function MediaWrappedPage() {
             ]}
             onChange={(value: TriStateSelection) => {
               setStatuses(value.include);
+              setExcludedStatuses(value.exclude);
               setGenerated(false);
             }}
           />
