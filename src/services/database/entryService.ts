@@ -362,6 +362,17 @@ export async function bulkSetSource(ids: string[], source: string): Promise<void
   await db.mediaEntries.bulkPut(updates);
 }
 
+export async function bulkSetRepeatConsumption(
+  ids: string[],
+  repeatConsumption: boolean,
+): Promise<void> {
+  const entries = await db.mediaEntries.bulkGet(ids);
+  const updates = entries
+    .filter((e): e is MediaEntry => e !== undefined)
+    .map((e) => ({ ...e, repeatConsumption, updatedAt: nowIso() }));
+  await db.mediaEntries.bulkPut(updates);
+}
+
 export async function bulkSetRating(ids: string[], rating: number): Promise<void> {
   const entries = await db.mediaEntries.bulkGet(ids);
   const updates = entries
