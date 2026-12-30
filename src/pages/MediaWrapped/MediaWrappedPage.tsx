@@ -17,7 +17,7 @@ import DownloadOutlinedIcon from '@mui/icons-material/DownloadOutlined';
 import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
 import { useLiveQuery } from 'dexie-react-hooks';
 import { db } from '@/services/database/db';
-import type { MediaEntry, MediaType } from '@/models';
+import type { MediaEntry } from '@/models';
 import { getEntryImageUrl } from '@/utils/entryImage';
 
 type Ranking = 'top' | 'bottom';
