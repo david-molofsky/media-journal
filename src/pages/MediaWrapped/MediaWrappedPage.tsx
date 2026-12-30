@@ -290,6 +290,7 @@ export default function MediaWrappedPage() {
     });
 
     const eligible = [...latestByTitleAndType.values()].filter((entry) => {
+      const completed = new Date(entry.completedDate!);
       if (!statuses.includes(entry.status)) return false;
       if (month && String(completed.getMonth() + 1) !== month) return false;
       if (typeIds.length && !typeIds.includes(entry.mediaType)) return false;
