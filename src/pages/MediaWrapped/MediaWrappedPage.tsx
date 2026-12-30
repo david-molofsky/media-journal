@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react';
 import Box from '@mui/material/Box';
 import Button from '@mui/material/Button';
-import FormControl from '@mui/material/FormControl';
-import InputLabel from '@mui/material/InputLabel';
-import MenuItem from '@mui/material/MenuItem';
-import Select from '@mui/material/Select';
+import { FilterChip, type FilterChipOption } from '@/components/library/FilterChip';
+import {
+  MultiFilterChip,
+  type TriStateSelection,
+} from '@/components/library/MultiFilterChip';
 import ToggleButton from '@mui/material/ToggleButton';
 import ToggleButtonGroup from '@mui/material/ToggleButtonGroup';
 import Typography from '@mui/material/Typography';
@@ -399,26 +400,6 @@ export default function MediaWrappedPage() {
       </Typography>
 
       <Stack spacing={2.5}>
-        <FormControl fullWidth size="small">
-          <InputLabel id="wrapped-year-label">Year</InputLabel>
-          <Select
-            labelId="wrapped-year-label"
-            value={year}
-            label="Year"
-            onChange={(event) => {
-              setYear(event.target.value === 'all' ? 'all' : Number(event.target.value));
-              setGenerated(false);
-            }}
-          >
-            <MenuItem value="all">All-time</MenuItem>
-            {years.map((value) => (
-              <MenuItem key={value} value={value}>
-                {value}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
-
         <TextField
           size="small"
           label="Search titles"
@@ -428,194 +409,150 @@ export default function MediaWrappedPage() {
             setGenerated(false);
           }}
         />
-        <FormControl fullWidth size="small">
-          <InputLabel id="wrapped-month-label">Completion month</InputLabel>
-          <Select
-            labelId="wrapped-month-label"
-            label="Completion month"
-            value={month}
-            onChange={(event) => {
-              setMonth(event.target.value);
+        <Stack direction="row" useFlexGap flexWrap="wrap" spacing={1}>
+          <FilterChip
+            label="Year"
+            value={year === 'all' ? 'all' : String(year)}
+            options={[
+              { label: 'All-time', value: 'all' },
+              ...years.map((value): FilterChipOption => ({ label: String(value), value: String(value) })),
+            ]}
+            onChange={(value) => {
+              if (value) setYear(value === 'all' ? 'all' : Number(value));
               setGenerated(false);
             }}
-          >
-            <MenuItem value="">Any month</MenuItem>
-            {Array.from({ length: 12 }, (_, i) => (
-              <MenuItem key={i + 1} value={String(i + 1)}>
-                {new Date(2000, i, 1).toLocaleString('en-GB', { month: 'long' })}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
-        <FormControl fullWidth size="small">
-          <InputLabel id="wrapped-status-label">Status</InputLabel>
-          <Select
-            multiple
-            labelId="wrapped-status-label"
+          />
+          <FilterChip
+            label="Month"
+            value={month || undefined}
+            options={[
+              { label: 'Any month', value: 'any' },
+              ...Array.from({ length: 12 }, (_, i): FilterChipOption => ({
+                label: new Date(2000, i, 1).toLocaleString('en-GB', { month: 'long' }),
+                value: String(i + 1),
+              })),
+            ]}
+            onChange={(value) => {
+              setMonth(value === 'any' ? '' : value ?? '');
+              setGenerated(false);
+            }}
+          />
+          <MultiFilterChip
             label="Status"
-            value={statuses}
-            onChange={(event) => {
-              setStatuses(event.target.value as string[]);
+            value={{ include: statuses, exclude: [] }}
+            options={[
+              { label: 'Wishlist', value: 'wishlist' },
+              { label: 'In Progress', value: 'in_progress' },
+              { label: 'Completed', value: 'completed' },
+            ]}
+            onChange={(value: TriStateSelection) => {
+              setStatuses(value.include);
               setGenerated(false);
             }}
-          >
-            <MenuItem value="wishlist">Wishlist</MenuItem>
-            <MenuItem value="in_progress">In Progress</MenuItem>
-            <MenuItem value="completed">Completed</MenuItem>
-          </Select>
-        </FormControl>
-        <FormControl fullWidth size="small">
-          <InputLabel id="wrapped-extra-types-label">Additional media types</InputLabel>
-          <Select
-            multiple
-            labelId="wrapped-extra-types-label"
-            label="Additional media types"
-            value={typeIds}
-            onChange={(event) => {
-              setTypeIds(event.target.value as string[]);
+          />
+          <FilterChip
+            label="Media"
+            value={mediaTypeId}
+            options={[
+              { label: 'All Media', value: 'all' },
+              ...mediaTypes.map((type): FilterChipOption => ({
+                label: type.displayName,
+                value: type.id,
+              })),
+            ]}
+            onChange={(value) => {
+              setMediaTypeId(value ?? 'all');
               setGenerated(false);
             }}
-          >
-            {mediaTypes.map((type) => (
-              <MenuItem key={type.id} value={type.id}>
-                {type.displayName}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
-        {[
-          {
-            id: 'type-exclude',
-            label: 'Exclude media types',
-            value: excludedTypeIds,
-            set: setExcludedTypeIds,
-            options: mediaTypes.map((v) => v.id),
-          },
-          {
-            id: 'tag-exclude',
-            label: 'Exclude tags',
-            value: excludedTags,
-            set: setExcludedTags,
-            options: tagOptions,
-          },
-          {
-            id: 'genre-exclude',
-            label: 'Exclude genres',
-            value: excludedGenres,
-            set: setExcludedGenres,
-            options: genreOptions,
-          },
-          {
-            id: 'source-exclude',
-            label: 'Exclude sources',
-            value: excludedSources,
-            set: setExcludedSources,
-            options: sourceOptions,
-          },
-          {
-            id: 'watched-exclude',
-            label: 'Exclude watched with',
-            value: excludedWatchedWith,
-            set: setExcludedWatchedWith,
-            options: watchedWithOptions,
-          },
-          {
-            id: 'recommended-exclude',
-            label: 'Exclude recommended by',
-            value: excludedRecommendedBy,
-            set: setExcludedRecommendedBy,
-            options: recommendedByOptions,
-          },
-        ].map((filter) => (
-          <FormControl key={filter.id} fullWidth size="small">
-            <InputLabel id={'wrapped-' + filter.id + '-label'}>{filter.label}</InputLabel>
-            <Select
-              multiple
-              labelId={'wrapped-' + filter.id + '-label'}
-              label={filter.label}
-              value={filter.value}
-              onChange={(event) => {
-                filter.set(event.target.value as string[]);
-                setGenerated(false);
-              }}
-            >
-              {filter.options.map((option) => (
-                <MenuItem key={option} value={option}>
-                  {option}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-        ))}
-        {[
-          {
-            id: 'release',
-            label: 'Release year',
-            value: releaseYears,
-            set: setReleaseYears,
-            options: [...releaseYearOptions, 'unknown'],
-          },
-          { id: 'tag', label: 'Tags', value: tags, set: setTags, options: tagOptions },
-          {
-            id: 'genre',
-            label: 'Genres',
-            value: genres,
-            set: setGenres,
-            options: genreOptions,
-          },
-          {
-            id: 'source',
-            label: 'Sources',
-            value: sources,
-            set: setSources,
-            options: sourceOptions,
-          },
-          {
-            id: 'rating',
-            label: 'Ratings',
-            value: ratings,
-            set: setRatings,
-            options: [...ratingOptions, 'none'],
-          },
-          {
-            id: 'watched',
-            label: 'Watched with',
-            value: watchedWith,
-            set: setWatchedWith,
-            options: watchedWithOptions,
-          },
-          {
-            id: 'recommended',
-            label: 'Recommended by',
-            value: recommendedBy,
-            set: setRecommendedBy,
-            options: recommendedByOptions,
-          },
-        ].map((filter) => (
-          <FormControl key={filter.id} fullWidth size="small">
-            <InputLabel id={'wrapped-' + filter.id + '-label'}>{filter.label}</InputLabel>
-            <Select
-              multiple
-              labelId={'wrapped-' + filter.id + '-label'}
-              label={filter.label}
-              value={filter.value}
-              onChange={(event) => {
-                filter.set(event.target.value as string[]);
-                setGenerated(false);
-              }}
-            >
-              {filter.options.map((option) => (
-                <MenuItem key={option} value={option}>
-                  {option === 'unknown'
-                    ? 'Unknown'
-                    : option === 'none'
-                      ? 'Unrated'
-                      : option}
-                </MenuItem>
-              ))}
-            </Select>
-          </FormControl>
-        ))}
+          />
+          <MultiFilterChip
+            label="Type"
+            value={{ include: typeIds, exclude: excludedTypeIds }}
+            options={mediaTypes.map((type): FilterChipOption => ({
+              label: type.displayName,
+              value: type.id,
+            }))}
+            onChange={(value: TriStateSelection) => {
+              setTypeIds(value.include);
+              setExcludedTypeIds(value.exclude);
+              setGenerated(false);
+            }}
+          />
+          <MultiFilterChip
+            label="Source"
+            value={{ include: sources, exclude: excludedSources }}
+            options={sourceOptions.map((value): FilterChipOption => ({ label: value, value }))}
+            onChange={(value: TriStateSelection) => {
+              setSources(value.include);
+              setExcludedSources(value.exclude);
+              setGenerated(false);
+            }}
+          />
+          <FilterChip
+            label="Rating"
+            value={ratings[0]}
+            options={[
+              ...ratingOptions.map((value): FilterChipOption => ({ label: value, value })),
+              { label: 'Unrated', value: 'none' },
+            ]}
+            onChange={(value) => {
+              setRatings(value ? [value] : []);
+              setGenerated(false);
+            }}
+          />
+          <MultiFilterChip
+            label="Genre"
+            value={{ include: genres, exclude: excludedGenres }}
+            options={genreOptions.map((value): FilterChipOption => ({ label: value, value }))}
+            onChange={(value: TriStateSelection) => {
+              setGenres(value.include);
+              setExcludedGenres(value.exclude);
+              setGenerated(false);
+            }}
+          />
+          <MultiFilterChip
+            label="Tag"
+            value={{ include: tags, exclude: excludedTags }}
+            options={tagOptions.map((value): FilterChipOption => ({ label: value, value }))}
+            onChange={(value: TriStateSelection) => {
+              setTags(value.include);
+              setExcludedTags(value.exclude);
+              setGenerated(false);
+            }}
+          />
+          <FilterChip
+            label="Release Year"
+            value={releaseYears[0]}
+            options={[
+              ...releaseYearOptions.map((value): FilterChipOption => ({ label: value, value })),
+              { label: 'Unknown', value: 'unknown' },
+            ]}
+            onChange={(value) => {
+              setReleaseYears(value ? [value] : []);
+              setGenerated(false);
+            }}
+          />
+          <MultiFilterChip
+            label="Watched With"
+            value={{ include: watchedWith, exclude: excludedWatchedWith }}
+            options={watchedWithOptions.map((value): FilterChipOption => ({ label: value, value }))}
+            onChange={(value: TriStateSelection) => {
+              setWatchedWith(value.include);
+              setExcludedWatchedWith(value.exclude);
+              setGenerated(false);
+            }}
+          />
+          <MultiFilterChip
+            label="Recommended By"
+            value={{ include: recommendedBy, exclude: excludedRecommendedBy }}
+            options={recommendedByOptions.map((value): FilterChipOption => ({ label: value, value }))}
+            onChange={(value: TriStateSelection) => {
+              setRecommendedBy(value.include);
+              setExcludedRecommendedBy(value.exclude);
+              setGenerated(false);
+            }}
+          />
+        </Stack>
         <Box>
           <Typography variant="subtitle2" sx={{ mb: 1 }}>
             Ranking
