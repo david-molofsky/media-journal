@@ -63,7 +63,10 @@ interface ComicVineVolumeSearchResult {
  * writing to the entry) — it's just how the id travels from this
  * search step to the later `getIssueDetails` step.
  */
-function mapVolume(volume: ComicVineVolumeSearchResult, autofillPublisher: boolean): SearchResult {
+function mapVolume(
+  volume: ComicVineVolumeSearchResult,
+  autofillPublisher: boolean,
+): SearchResult {
   const fields: Record<string, string> = {
     series: volume.name,
     comicVineVolumeId: String(volume.id),
@@ -180,7 +183,10 @@ export async function getIssueDetails(
   // The singular issue endpoint needs ComicVine's resource-type-prefixed
   // id (e.g. "4000-409326"), not the plain numeric id — rather than
   // hardcode that prefix, reuse the full path ComicVine already gave us.
-  const detailPath = match.api_detail_url.replace('https://comicvine.gamespot.com/api', '');
+  const detailPath = match.api_detail_url.replace(
+    'https://comicvine.gamespot.com/api',
+    '',
+  );
   const detail = await comicVineGet<{ results: ComicVineIssueDetail }>(
     `${detailPath}?field_list=name,cover_date,person_credits,image,volume`,
   );
@@ -212,7 +218,13 @@ export async function getIssueDetails(
 
   const fields: Record<string, string> = {};
   if (autofillIssueTitle && issue.name) fields['issueTitle'] = issue.name;
-  if (autofillCoverDate && issue.cover_date) fields['coverDate'] = issue.cover_date;
+  if (autofillCoverDate && issue.cover_date) {
+    fields['coverDate'] = issue.cover_date;
+    // A comic's release date is its cover date, not its on-sale date.
+    // Keep the shared releaseDate field in sync so release-year filters
+    // and statistics use the same authoritative date as the issue details.
+    fields['releaseDate'] = issue.cover_date;
+  }
 
   const creditsByField = new Map<string, Set<string>>();
   for (const credit of issue.person_credits ?? []) {
