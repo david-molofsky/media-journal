@@ -212,7 +212,13 @@ export async function getIssueDetails(
 
   const fields: Record<string, string> = {};
   if (autofillIssueTitle && issue.name) fields['issueTitle'] = issue.name;
-  if (autofillCoverDate && issue.cover_date) fields['coverDate'] = issue.cover_date;
+  if (autofillCoverDate && issue.cover_date) {
+    fields['coverDate'] = issue.cover_date;
+    // A comic's release date is its cover date, not its on-sale date.
+    // Keep the shared releaseDate field in sync so release-year filters
+    // and statistics use the same authoritative date as the issue details.
+    fields['releaseDate'] = issue.cover_date;
+  }
 
   const creditsByField = new Map<string, Set<string>>();
   for (const credit of issue.person_credits ?? []) {
