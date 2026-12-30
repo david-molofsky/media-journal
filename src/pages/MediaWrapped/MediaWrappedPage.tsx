@@ -578,26 +578,6 @@ export default function MediaWrappedPage() {
           </ToggleButtonGroup>
         </Box>
 
-        <FormControl fullWidth size="small">
-          <InputLabel id="wrapped-type-label">Media type</InputLabel>
-          <Select
-            labelId="wrapped-type-label"
-            value={mediaTypeId}
-            label="Media type"
-            onChange={(event) => {
-              setMediaTypeId(event.target.value);
-              setGenerated(false);
-            }}
-          >
-            <MenuItem value="all">All Media</MenuItem>
-            {mediaTypes.map((type: MediaType) => (
-              <MenuItem key={type.id} value={type.id}>
-                {type.displayName}
-              </MenuItem>
-            ))}
-          </Select>
-        </FormControl>
-
         <Box>
           <Typography variant="subtitle2" sx={{ mb: 1 }}>
             Include
