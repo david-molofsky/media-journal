@@ -102,7 +102,7 @@ function roundedImage(
 
 async function createWrappedPng(
   entries: MediaEntry[],
-  year: number,
+  year: number | 'all',
   label: string,
   ranking: Ranking,
   colour: string,
@@ -129,14 +129,14 @@ async function createWrappedPng(
   ctx.fillText('MEDIA JOURNAL', 112, 92);
   ctx.fillStyle = '#f7f7f7';
   ctx.font = '800 116px system-ui, sans-serif';
-  ctx.fillText(`MY ${year}`, 112, 158);
+  ctx.fillText(year === 'all' ? 'MY ALL-TIME' : `MY ${year}`, 112, 158);
   ctx.fillStyle = '#07fa9d';
   ctx.font = '700 54px system-ui, sans-serif';
   ctx.fillText(`${label.toUpperCase()} WRAPPED`, 112, 292);
   ctx.fillStyle = '#bfc2c7';
   ctx.font = '400 30px system-ui, sans-serif';
   ctx.fillText(
-    `${ranking === 'top' ? 'TOP' : 'BOTTOM'} 10  •  ${label === 'All Media' ? 'COMPLETED' : 'COMPLETED IN'} ${year}`,
+    `${ranking === 'top' ? 'TOP' : 'BOTTOM'} 10  •  ${year === 'all' ? 'ALL-TIME' : `${label === 'All Media' ? 'COMPLETED' : 'COMPLETED IN'} ${year}`}`,
     112,
     365,
   );
@@ -204,7 +204,7 @@ async function createWrappedPng(
 export default function MediaWrappedPage() {
   const entries = useLiveQuery(() => db.mediaEntries.toArray(), []) ?? [];
   const mediaTypes = useLiveQuery(() => db.mediaTypes.toArray(), []) ?? [];
-  const [year, setYear] = useState(new Date().getFullYear());
+  const [year, setYear] = useState<number | 'all'>(new Date().getFullYear());
   const [mediaTypeId, setMediaTypeId] = useState('film');
   const [ranking, setRanking] = useState<Ranking>('top');
   const [scope, setScope] = useState<Scope>('completed');
@@ -252,7 +252,7 @@ export default function MediaWrappedPage() {
   const rankedEntries = useMemo(() => {
     const eligible = entries.filter((entry) => {
       const completed = entry.completedDate ? new Date(entry.completedDate) : undefined;
-      if (!completed || !statuses.includes(entry.status) || Number(completed.getFullYear()) !== year) return false;
+      if (!completed || !statuses.includes(entry.status) || (year !== 'all' && Number(completed.getFullYear()) !== year)) return false;
       if (month && String(completed.getMonth() + 1) !== month) return false;
       if (typeIds.length && !typeIds.includes(entry.mediaType)) return false;
       if (excludedTypeIds.includes(entry.mediaType)) return false;
@@ -298,11 +298,11 @@ export default function MediaWrappedPage() {
           'image/png',
         ),
       );
-      const file = new File([blob], `media-journal-${year}-wrapped.png`, {
+      const file = new File([blob], `media-journal-${year === 'all' ? 'all-time' : year}-wrapped.png`, {
         type: 'image/png',
       });
       if (navigator.share && navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title: `My ${year} ${label} Wrapped` });
+        await navigator.share({ files: [file], title: `My ${year === 'all' ? 'All-time' : year} ${label} Wrapped` });
       } else {
         const url = URL.createObjectURL(blob);
         const anchor = document.createElement('a');
@@ -335,10 +335,11 @@ export default function MediaWrappedPage() {
             value={year}
             label="Year"
             onChange={(event) => {
-              setYear(Number(event.target.value));
+              setYear(event.target.value === 'all' ? 'all' : Number(event.target.value));
               setGenerated(false);
             }}
           >
+            <MenuItem value="all">All-time</MenuItem>
             {years.map((value) => (
               <MenuItem key={value} value={value}>
                 {value}
@@ -419,7 +420,7 @@ export default function MediaWrappedPage() {
             display="block"
             sx={{ mt: 1 }}
           >
-            Released this year only includes entries both released and completed in {year}
+            Released this year only includes entries both released and completed in {year === 'all' ? 'the selected year' : year}
             .
           </Typography>
         </Box>
@@ -449,7 +450,7 @@ export default function MediaWrappedPage() {
             >
               {rankedEntries.length === 0
                 ? 'No rated completed entries match these settings.'
-                : `Your ${ranking === 'top' ? 'Top' : 'Bottom'} ${rankedEntries.length} ${label.toLowerCase()} for ${year}.`}
+                : `Your ${ranking === 'top' ? 'Top' : 'Bottom'} ${rankedEntries.length} ${label.toLowerCase()} ${year === 'all' ? 'of all time' : `for ${year}`}.`}
             </Alert>
             {rankedEntries.length > 0 && (
               <>
@@ -483,15 +484,14 @@ export default function MediaWrappedPage() {
                         lineHeight: 1.1,
                       }}
                     >
-                      MY {year}
+                      MY {year === 'all' ? 'ALL-TIME' : year}
                     </Typography>
                     <Typography sx={{ color: '#07fa9d', fontWeight: 800, fontSize: 22 }}>
                       {label.toUpperCase()} WRAPPED
                     </Typography>
                     <Typography variant="caption" sx={{ opacity: 0.8 }}>
                       {ranking === 'top' ? 'TOP' : 'BOTTOM'} 10 •{' '}
-                      {scope === 'released' ? 'RELEASED & COMPLETED' : 'COMPLETED'} IN{' '}
-                      {year}
+                      {scope === 'released' ? 'RELEASED & COMPLETED' : 'COMPLETED'} {year === 'all' ? 'ALL-TIME' : `IN ${year}`}
                     </Typography>
                   </Box>
                   <Box
