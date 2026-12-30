@@ -289,7 +289,7 @@ export function BulkActionBar({ selectedIds, onClear }: BulkActionBarProps) {
           </Button>
           <Button
             size="small"
-            startIcon={<StarOutlineIcon />
+            startIcon={<StarOutlineIcon />}
             onClick={() => setRateOpen(true)}
             sx={{ color: 'inherit', flexShrink: 0 }}
           >
