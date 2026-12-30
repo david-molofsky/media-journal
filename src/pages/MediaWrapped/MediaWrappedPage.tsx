@@ -12,6 +12,8 @@ import Typography from '@mui/material/Typography';
 import TextField from '@mui/material/TextField';
 import Paper from '@mui/material/Paper';
 import Stack from '@mui/material/Stack';
+import FormControlLabel from '@mui/material/FormControlLabel';
+import Switch from '@mui/material/Switch';
 import Alert from '@mui/material/Alert';
 import DownloadOutlinedIcon from '@mui/icons-material/DownloadOutlined';
 import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined';
@@ -209,6 +211,7 @@ export default function MediaWrappedPage() {
   const [mediaTypeId, setMediaTypeId] = useState('film');
   const [ranking, setRanking] = useState<Ranking>('top');
   const [scope, setScope] = useState<Scope>('completed');
+  const [excludeRewatches, setExcludeRewatches] = useState(true);
   const [month, setMonth] = useState('');
   const [releaseYears, setReleaseYears] = useState<string[]>([]);
   const [statuses, setStatuses] = useState<string[]>(['completed']);
@@ -275,6 +278,9 @@ export default function MediaWrappedPage() {
     // media type, retain the most recently completed entry and its rating.
     const latestByTitleAndType = new Map<string, MediaEntry>();
     entries.forEach((entry) => {
+      // Apply this before deduplication so excluding repeat consumptions keeps
+      // the original first-time entry instead of dropping the title entirely.
+      if (excludeRewatches && entry.repeatConsumption) return;
       const completed = entry.completedDate ? new Date(entry.completedDate) : undefined;
       if (!completed || Number.isNaN(completed.getTime())) return;
       if (year !== 'all' && completed.getFullYear() !== year) return;
@@ -345,6 +351,7 @@ export default function MediaWrappedPage() {
     isAll,
     mediaTypeId,
     scope,
+    excludeRewatches,
     ranking,
     month,
     releaseYears,
@@ -637,11 +644,24 @@ export default function MediaWrappedPage() {
             <ToggleButton value="completed">Everything completed</ToggleButton>
             <ToggleButton value="released">Released this year</ToggleButton>
           </ToggleButtonGroup>
+          <FormControlLabel
+            sx={{ mt: 1, ml: 0 }}
+            control={
+              <Switch
+                checked={excludeRewatches}
+                onChange={(event) => {
+                  setExcludeRewatches(event.target.checked);
+                  setGenerated(false);
+                }}
+              />
+            }
+            label="Exclude rewatches"
+          />
           <Typography
             variant="caption"
             color="text.secondary"
             display="block"
-            sx={{ mt: 1 }}
+            sx={{ mt: 0.5 }}
           >
             Released this year only includes entries both released and completed in{' '}
             {year === 'all' ? 'the selected year' : year}.
