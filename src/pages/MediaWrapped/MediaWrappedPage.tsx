@@ -269,14 +269,28 @@ export default function MediaWrappedPage() {
     entries.map((entry) => (entry.rating === undefined ? '' : String(entry.rating))),
   );
   const rankedEntries = useMemo(() => {
-    const eligible = entries.filter((entry) => {
+    // Establish the reporting period before deduplicating: yearly Wrapped keeps
+    // one record per title within that year, while All-Time keeps one across
+    // the full journal. The latest completion supplies the displayed rating
+    // and all other entry details.
+    const latestByTitleAndType = new Map<string, MediaEntry>();
+    entries.forEach((entry) => {
       const completed = entry.completedDate ? new Date(entry.completedDate) : undefined;
-      if (
-        !completed ||
-        !statuses.includes(entry.status) ||
-        (year !== 'all' && Number(completed.getFullYear()) !== year)
-      )
-        return false;
+      if (!completed || Number.isNaN(completed.getTime())) return;
+      if (year !== 'all' && completed.getFullYear() !== year) return;
+
+      const key = `${entry.mediaType}::${entry.title.trim().toLocaleLowerCase()}`;
+      const existing = latestByTitleAndType.get(key);
+      const existingDate = existing?.completedDate
+        ? new Date(existing.completedDate).getTime()
+        : Number.NEGATIVE_INFINITY;
+      if (!existing || completed.getTime() >= existingDate) {
+        latestByTitleAndType.set(key, entry);
+      }
+    });
+
+    const eligible = [...latestByTitleAndType.values()].filter((entry) => {
+      if (!statuses.includes(entry.status)) return false;
       if (month && String(completed.getMonth() + 1) !== month) return false;
       if (typeIds.length && !typeIds.includes(entry.mediaType)) return false;
       if (excludedTypeIds.includes(entry.mediaType)) return false;
