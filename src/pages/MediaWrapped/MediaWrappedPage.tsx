@@ -243,9 +243,8 @@ export default function MediaWrappedPage() {
 
   const selectedTypes = mediaTypes.filter((type) => typeIds.includes(type.id));
   const isAll = typeIds.length === 0;
-  const accent = selectedTypes.length === 1
-    ? (selectedTypes[0].colour ?? ALL_COLOUR)
-    : ALL_COLOUR;
+  const accent =
+    selectedTypes.length === 1 ? (selectedTypes[0].colour ?? ALL_COLOUR) : ALL_COLOUR;
   const label = isAll
     ? 'All Media'
     : selectedTypes.map((type) => type.displayName).join(' + ');
