@@ -326,7 +326,9 @@ export default function MediaWrappedPage() {
         !ratings.includes(entry.rating === undefined ? 'none' : String(entry.rating))
       )
         return false;
-      const w = entry.metadata.watchedWith;
+      // Watched With is stored on the entry itself (not in metadata).
+      // Keep this aligned with the options list above, which also reads entry.watchedWith.
+      const w = entry.watchedWith;
       const wv = Array.isArray(w) ? w.map(String) : typeof w === 'string' ? [w] : [];
       if (watchedWith.length && !watchedWith.some((v) => wv.includes(v))) return false;
       if (excludedWatchedWith.some((v) => wv.includes(v))) return false;
