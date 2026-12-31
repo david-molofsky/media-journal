@@ -24,7 +24,7 @@ import { getEntryImageUrl } from '@/utils/entryImage';
 
 type Ranking = 'top' | 'bottom';
 type Scope = 'completed' | 'released';
-const ALL_COLOUR = '#00becd';
+const ALL_COLOUR = '#07fa9d';
 const IMAGE_PROXY_BASE =
   'https://media-journal-comicvine-proxy.david-molofsky.workers.dev';
 const PROXY_HOSTS = [
@@ -793,7 +793,7 @@ export default function MediaWrappedPage() {
                           >
                             {entry.rating?.toFixed(1)}
                           </Box>
-                          {isAll && (
+                          {(isAll || selectedTypes.length > 1) && (
                             <Typography
                               variant="caption"
                               sx={{ color: type?.colour ?? 'white' }}
