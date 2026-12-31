@@ -24,7 +24,7 @@ import { getEntryImageUrl } from '@/utils/entryImage';
 
 type Ranking = 'top' | 'bottom';
 type Scope = 'completed' | 'released';
-const ALL_COLOUR = '#00becd';
+const ALL_COLOUR = '#07fa9d';
 const IMAGE_PROXY_BASE =
   'https://media-journal-comicvine-proxy.david-molofsky.workers.dev';
 const PROXY_HOSTS = [
@@ -208,7 +208,6 @@ export default function MediaWrappedPage() {
   const entries = useLiveQuery(() => db.mediaEntries.toArray(), []) ?? [];
   const mediaTypes = useLiveQuery(() => db.mediaTypes.toArray(), []) ?? [];
   const [year, setYear] = useState<number | 'all'>(new Date().getFullYear());
-  const [mediaTypeId, setMediaTypeId] = useState('film');
   const [ranking, setRanking] = useState<Ranking>('top');
   const [scope, setScope] = useState<Scope>('completed');
   const [excludeRewatches, setExcludeRewatches] = useState(true);
@@ -216,7 +215,7 @@ export default function MediaWrappedPage() {
   const [releaseYears, setReleaseYears] = useState<string[]>([]);
   const [statuses, setStatuses] = useState<string[]>(['completed']);
   const [excludedStatuses, setExcludedStatuses] = useState<string[]>([]);
-  const [typeIds, setTypeIds] = useState<string[]>([]);
+  const [typeIds, setTypeIds] = useState<string[]>(['film']);
   const [excludedTypeIds, setExcludedTypeIds] = useState<string[]>([]);
   const [tags, setTags] = useState<string[]>([]);
   const [excludedTags, setExcludedTags] = useState<string[]>([]);
@@ -242,10 +241,13 @@ export default function MediaWrappedPage() {
     return [...new Set([new Date().getFullYear(), ...values])].sort((a, b) => b - a);
   }, [entries]);
 
-  const selectedType = mediaTypes.find((type) => type.id === mediaTypeId);
-  const isAll = mediaTypeId === 'all';
-  const accent = isAll ? ALL_COLOUR : (selectedType?.colour ?? ALL_COLOUR);
-  const label = isAll ? 'All Media' : (selectedType?.displayName ?? 'Media');
+  const selectedTypes = mediaTypes.filter((type) => typeIds.includes(type.id));
+  const isAll = typeIds.length === 0;
+  const accent =
+    selectedTypes.length === 1 ? (selectedTypes[0]?.colour ?? ALL_COLOUR) : ALL_COLOUR;
+  const label = isAll
+    ? 'All Media'
+    : selectedTypes.map((type) => type.displayName).join(' + ');
   const optionsFrom = (values: string[]) => [...new Set(values.filter(Boolean))].sort();
   const tagOptions = optionsFrom(entries.flatMap((entry) => entry.tags ?? []));
   const genreOptions = optionsFrom(entries.flatMap((entry) => entry.genres ?? []));
@@ -305,7 +307,6 @@ export default function MediaWrappedPage() {
       if (month && String(completed.getMonth() + 1) !== month) return false;
       if (typeIds.length && !typeIds.includes(entry.mediaType)) return false;
       if (excludedTypeIds.includes(entry.mediaType)) return false;
-      if (!isAll && entry.mediaType !== mediaTypeId) return false;
       const released = releaseYear(entry);
       if (scope === 'released' && year !== 'all' && released !== year) return false;
       if (
@@ -326,7 +327,9 @@ export default function MediaWrappedPage() {
         !ratings.includes(entry.rating === undefined ? 'none' : String(entry.rating))
       )
         return false;
-      const w = entry.metadata.watchedWith;
+      // Watched With is stored on the entry itself (not in metadata).
+      // Keep this aligned with the options list above, which also reads entry.watchedWith.
+      const w = entry.watchedWith;
       const wv = Array.isArray(w) ? w.map(String) : typeof w === 'string' ? [w] : [];
       if (watchedWith.length && !watchedWith.some((v) => wv.includes(v))) return false;
       if (excludedWatchedWith.some((v) => wv.includes(v))) return false;
@@ -349,7 +352,6 @@ export default function MediaWrappedPage() {
     entries,
     year,
     isAll,
-    mediaTypeId,
     scope,
     excludeRewatches,
     ranking,
@@ -480,23 +482,8 @@ export default function MediaWrappedPage() {
               setGenerated(false);
             }}
           />
-          <FilterChip
-            label="Media"
-            value={mediaTypeId}
-            options={[
-              { label: 'All Media', value: 'all' },
-              ...mediaTypes.map((type): FilterChipOption => ({
-                label: type.displayName,
-                value: type.id,
-              })),
-            ]}
-            onChange={(value) => {
-              setMediaTypeId(value ?? 'all');
-              setGenerated(false);
-            }}
-          />
           <MultiFilterChip
-            label="Type"
+            label="Media"
             value={{ include: typeIds, exclude: excludedTypeIds }}
             options={mediaTypes.map((type): FilterChipOption => ({
               label: type.displayName,
@@ -805,7 +792,7 @@ export default function MediaWrappedPage() {
                           >
                             {entry.rating?.toFixed(1)}
                           </Box>
-                          {isAll && (
+                          {(isAll || selectedTypes.length > 1) && (
                             <Typography
                               variant="caption"
                               sx={{ color: type?.colour ?? 'white' }}
