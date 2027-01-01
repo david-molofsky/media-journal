@@ -259,8 +259,7 @@ export default function StatisticsPage() {
   const [selectedYear, setSelectedYear] = useState<StatsYearScope | null>(
     () => restored?.year ?? null,
   );
-  const year: StatsYearScope =
-    selectedYear ?? availableYears?.[0] ?? dayjs().year();
+  const year: StatsYearScope = selectedYear ?? availableYears?.[0] ?? dayjs().year();
   const setYear = setSelectedYear;
   const [filters, setFilters] = useState<StatsFilters>(restored?.filters ?? {});
   const [sourcesView, setSourcesView] = useState<WatchedWishlistView>(
