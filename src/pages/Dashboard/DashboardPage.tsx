@@ -30,6 +30,7 @@ import { useGuidedTour } from '@/tour/GuidedTourContext';
 import { SETTINGS_KEYS } from '@/models';
 import { ROUTES, entryDetailPath } from '@/routes/paths';
 import type { LibraryFilterRequest } from '@/pages/Library/LibraryPage';
+import { getDashboardDefaultYear } from './dashboardYear';
 
 export default function DashboardPage() {
   const navigate = useNavigate();
@@ -43,7 +44,7 @@ export default function DashboardPage() {
   );
   const year =
     selectedYear === undefined
-      ? (availableYears?.[0] ?? dayjs().year())
+      ? getDashboardDefaultYear(availableYears ?? [], dayjs().year())
       : selectedYear;
   const data = useDashboardData(year);
   const goals = useGoals(year ?? dayjs().year());
