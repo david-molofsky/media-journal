@@ -1,6 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
   getYearSummary,
+  getLibraryEntryCount,
   getMonthlyBreakdown,
   getRatingDistribution,
   getRecentEntries,
@@ -11,6 +12,7 @@ import type { MediaEntry } from '@/models';
 
 export interface DashboardData {
   totalEntries: number;
+  totalLibraryEntries: number;
   totalsByMediaType: Record<string, number>;
   monthlyBreakdown: Record<number, number>;
   ratingDistribution: Record<number, number>;
@@ -21,9 +23,10 @@ export interface DashboardData {
 
 export function useDashboardData(year: number | null): DashboardData | undefined {
   return useLiveQuery(async () => {
-    const [summary, monthlyBreakdown, ratingDistribution, recentEntries, currentStreak, longestStreak] =
+    const [summary, totalLibraryEntries, monthlyBreakdown, ratingDistribution, recentEntries, currentStreak, longestStreak] =
       await Promise.all([
         getYearSummary(year),
+        getLibraryEntryCount(),
         getMonthlyBreakdown(year),
         getRatingDistribution(year),
         getRecentEntries(5),
@@ -32,6 +35,7 @@ export function useDashboardData(year: number | null): DashboardData | undefined
       ]);
     return {
       totalEntries: summary.totalEntries,
+      totalLibraryEntries,
       totalsByMediaType: summary.totalsByMediaType,
       monthlyBreakdown,
       ratingDistribution,
