@@ -23,16 +23,23 @@ export interface DashboardData {
 
 export function useDashboardData(year: number | null): DashboardData | undefined {
   return useLiveQuery(async () => {
-    const [summary, totalLibraryEntries, monthlyBreakdown, ratingDistribution, recentEntries, currentStreak, longestStreak] =
-      await Promise.all([
-        getYearSummary(year),
-        getLibraryEntryCount(),
-        getMonthlyBreakdown(year),
-        getRatingDistribution(year),
-        getRecentEntries(5),
-        getCurrentStreak(),
-        getLongestStreak(year),
-      ]);
+    const [
+      summary,
+      totalLibraryEntries,
+      monthlyBreakdown,
+      ratingDistribution,
+      recentEntries,
+      currentStreak,
+      longestStreak,
+    ] = await Promise.all([
+      getYearSummary(year),
+      getLibraryEntryCount(),
+      getMonthlyBreakdown(year),
+      getRatingDistribution(year),
+      getRecentEntries(5),
+      getCurrentStreak(),
+      getLongestStreak(year),
+    ]);
     return {
       totalEntries: summary.totalEntries,
       totalLibraryEntries,
