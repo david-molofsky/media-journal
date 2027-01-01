@@ -127,7 +127,7 @@ export default function DashboardPage() {
             >
               {mediaTypes.map((mediaType) => {
                 const count = data.totalsByMediaType[mediaType.id] ?? 0;
-                const goal = year === null ? undefined : goals?.[mediaType.id];
+                const goal = year === currentYear ? goals?.[mediaType.id] : undefined;
                 const goalStatus =
                   goal !== undefined && year !== null
                     ? getGoalStatus({ count, target: goal, year })
