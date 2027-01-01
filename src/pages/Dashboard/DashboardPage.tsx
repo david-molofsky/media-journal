@@ -57,14 +57,12 @@ export default function DashboardPage() {
 
   const mediaTypeById = new Map(mediaTypes.map((type) => [type.id, type]));
 
-  // While the Guided Tour is running we always want the real Dashboard
-  // content underneath the dimmed overlay (there's something to
-  // spotlight), even for a brand-new install with just the tour's own
-  // entry. Once the tour ends, WelcomeScreen reappears — <= 1 rather
-  // than === 0 so it still shows after the tour's single guided entry
-  // (see chat). hasSeenWelcome is untouched by the tour, so this only
-  // ever affects a device that has never seen it.
-  const showWelcomeScreen = !tourActive && data.totalEntries <= 1 && !hasSeenWelcome;
+  // Welcome is a first-run screen, not a year-specific empty state.
+  // Use the all-time library count (including wishlist and in-progress
+  // records) so an established library never sees onboarding again when
+  // the Dashboard's selected year has no completed entries.
+  const showWelcomeScreen =
+    !tourActive && data.totalLibraryEntries === 0 && !hasSeenWelcome;
   const showEmptyPlaceholder =
     !tourActive && !showWelcomeScreen && data.totalEntries === 0;
 
