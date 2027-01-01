@@ -255,6 +255,18 @@ export default function StatisticsPage() {
   const [year, setYear] = useState<StatsYearScope>(
     () => restored?.year ?? dayjs().year(),
   );
+  // On a fresh app load, default to the newest year that actually has
+  // completed entries. The current calendar year is often empty on
+  // January 1, which would otherwise make existing statistics appear
+  // to have disappeared. Preserve an explicitly restored session year.
+  const hasResolvedInitialYear = useRef(false);
+  useEffect(() => {
+    if (availableYears === undefined || hasResolvedInitialYear.current) return;
+    hasResolvedInitialYear.current = true;
+    if (!restored && availableYears.length > 0) {
+      setYear(availableYears[0]);
+    }
+  }, [availableYears, restored]);
   const [filters, setFilters] = useState<StatsFilters>(restored?.filters ?? {});
   const [sourcesView, setSourcesView] = useState<WatchedWishlistView>(
     restored?.sourcesView ?? 'watched',
