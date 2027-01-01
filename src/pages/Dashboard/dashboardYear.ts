@@ -1,10 +1,11 @@
 /**
- * Pick the latest year with completed entries for the Dashboard's
- * initial view. The fallback keeps a newly-created library usable.
+ * Default the Dashboard to the current calendar year so annual scorecards
+ * start at zero when a new year begins. Previous years remain available
+ * through the year selector.
  */
 export function getDashboardDefaultYear(
-  availableYears: number[],
+  _availableYears: number[],
   currentYear: number,
 ): number {
-  return availableYears.length > 0 ? Math.max(...availableYears) : currentYear;
+  return currentYear;
 }
