@@ -252,21 +252,16 @@ export default function StatisticsPage() {
   // reset page. Resets on an actual app reload, same as Library/
   // Timeline's equivalent restoration already does.
   const [restored] = useState(() => getStatisticsSessionState());
-  const [year, setYear] = useState<StatsYearScope>(
-    () => restored?.year ?? dayjs().year(),
+  // A null selection means "use the latest year with completed entries".
+  // Derive it from the live year list rather than setting state in an
+  // effect, so the page updates when IndexedDB data finishes loading.
+  // An explicitly restored or manually selected year always takes priority.
+  const [selectedYear, setSelectedYear] = useState<StatsYearScope | null>(
+    () => restored?.year ?? null,
   );
-  // On a fresh app load, default to the newest year that actually has
-  // completed entries. The current calendar year is often empty on
-  // January 1, which would otherwise make existing statistics appear
-  // to have disappeared. Preserve an explicitly restored session year.
-  const hasResolvedInitialYear = useRef(false);
-  useEffect(() => {
-    if (availableYears === undefined || hasResolvedInitialYear.current) return;
-    hasResolvedInitialYear.current = true;
-    if (!restored && availableYears.length > 0) {
-      setYear(availableYears[0]);
-    }
-  }, [availableYears, restored]);
+  const year: StatsYearScope =
+    selectedYear ?? availableYears?.[0] ?? dayjs().year();
+  const setYear = setSelectedYear;
   const [filters, setFilters] = useState<StatsFilters>(restored?.filters ?? {});
   const [sourcesView, setSourcesView] = useState<WatchedWishlistView>(
     restored?.sourcesView ?? 'watched',
