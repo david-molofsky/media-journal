@@ -197,6 +197,11 @@ export function getEntryWeight(entry: MediaEntry, tvMode: TvTrackingMode): numbe
   return 1;
 }
 
+/** Total number of records in the local library, regardless of status or completion year. */
+export async function getLibraryEntryCount(): Promise<number> {
+  return db.mediaEntries.count();
+}
+
 export interface YearSummary {
   year: StatsYearScope;
   totalEntries: number;
