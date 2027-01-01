@@ -1,7 +1,7 @@
 import { useLiveQuery } from 'dexie-react-hooks';
 import {
-  getYearSummary,
   getLibraryEntryCount,
+  getYearSummary,
   getMonthlyBreakdown,
   getRatingDistribution,
   getRecentEntries,
