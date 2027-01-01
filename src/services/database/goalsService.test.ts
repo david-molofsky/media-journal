@@ -2,13 +2,13 @@ import { describe, expect, it } from 'vitest';
 import { getGoalsForYear } from './goalsService';
 
 describe('getGoalsForYear', () => {
-  it('uses the exact year's targets when they exist', () => {
+  it("uses the exact year's targets when they exist", () => {
     expect(
       getGoalsForYear({ '2026': { film: 30 }, '2027': { film: 40 } }, 2027),
     ).toEqual({ film: 40 });
   });
 
-  it('carries forward the most recent prior year's targets', () => {
+  it('carries forward the most recent prior year\'s targets', () => {
     expect(
       getGoalsForYear(
         { '2025': { film: 20 }, '2026': { film: 35 }, '2024': { book: 12 } },
