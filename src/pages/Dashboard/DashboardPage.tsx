@@ -39,9 +39,7 @@ export default function DashboardPage() {
   // Keep "not chosen yet" separate from the explicit All time (null)
   // selection. On first load, use the newest year with completed entries
   // rather than defaulting to an empty new calendar year.
-  const [selectedYear, setSelectedYear] = useState<number | null | undefined>(
-    undefined,
-  );
+  const [selectedYear, setSelectedYear] = useState<number | null | undefined>(undefined);
   const year =
     selectedYear === undefined
       ? getDashboardDefaultYear(availableYears ?? [], dayjs().year())
