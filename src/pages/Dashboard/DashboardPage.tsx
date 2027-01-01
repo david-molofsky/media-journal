@@ -30,12 +30,20 @@ import { useGuidedTour } from '@/tour/GuidedTourContext';
 import { SETTINGS_KEYS } from '@/models';
 import { ROUTES, entryDetailPath } from '@/routes/paths';
 import type { LibraryFilterRequest } from '@/pages/Library/LibraryPage';
+import { getDashboardDefaultYear } from './dashboardYear';
 
 export default function DashboardPage() {
   const navigate = useNavigate();
   const mediaTypes = useMediaTypes();
   const availableYears = useAvailableYears();
-  const [year, setYear] = useState<number | null>(() => dayjs().year());
+  // Keep "not chosen yet" separate from the explicit All time (null)
+  // selection. On first load, use the newest year with completed entries
+  // rather than defaulting to an empty new calendar year.
+  const [selectedYear, setSelectedYear] = useState<number | null | undefined>(undefined);
+  const year =
+    selectedYear === undefined
+      ? getDashboardDefaultYear(availableYears ?? [], dayjs().year())
+      : selectedYear;
   const data = useDashboardData(year);
   const goals = useGoals(year ?? dayjs().year());
   // Always a rolling 12 months, independent of the Dashboard's own
@@ -63,8 +71,10 @@ export default function DashboardPage() {
   // the Dashboard's selected year has no completed entries.
   const showWelcomeScreen =
     !tourActive && data.totalLibraryEntries === 0 && !hasSeenWelcome;
+  // An empty selected year is not an empty library. Only show this
+  // placeholder when there are no records anywhere on the device.
   const showEmptyPlaceholder =
-    !tourActive && !showWelcomeScreen && data.totalEntries === 0;
+    !tourActive && !showWelcomeScreen && data.totalLibraryEntries === 0;
 
   return (
     <Box>
@@ -77,7 +87,7 @@ export default function DashboardPage() {
         <Typography variant="h6" component="h1" fontWeight={600}>
           Overview
         </Typography>
-        <YearSelector year={year} years={availableYears} onChange={setYear} />
+        <YearSelector year={year} years={availableYears} onChange={setSelectedYear} />
       </Stack>
 
       <Stack spacing={4}>
