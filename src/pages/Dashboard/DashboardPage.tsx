@@ -45,7 +45,9 @@ export default function DashboardPage() {
       ? getDashboardDefaultYear(availableYears ?? [], dayjs().year())
       : selectedYear;
   const data = useDashboardData(year);
-  const goals = useGoals(year ?? dayjs().year());
+  const currentYear = dayjs().year();
+  const currentYearData = useDashboardData(currentYear);
+  const goals = useGoals(currentYear);
   // Always a rolling 12 months, independent of the Dashboard's own
   // year selector above — see chat, Sept 2026.
   const rollingMonthlyData = useRollingMonthlyBreakdown();
@@ -125,7 +127,7 @@ export default function DashboardPage() {
             >
               {mediaTypes.map((mediaType) => {
                 const count = data.totalsByMediaType[mediaType.id] ?? 0;
-                const goal = year === null ? undefined : goals?.[mediaType.id];
+                const goal = year === currentYear ? goals?.[mediaType.id] : undefined;
                 const goalStatus =
                   goal !== undefined && year !== null
                     ? getGoalStatus({ count, target: goal, year })
@@ -148,15 +150,13 @@ export default function DashboardPage() {
               })}
             </Box>
 
-            {year !== null && goals && Object.keys(goals).length > 0 && (
-              <GoalStatusLegend />
-            )}
+            {goals && Object.keys(goals).length > 0 && <GoalStatusLegend />}
 
-            {year !== null && (
+            {currentYearData && (
               <GoalsSection
-                year={year}
+                year={currentYear}
                 mediaTypes={mediaTypes}
-                totalsByMediaType={data.totalsByMediaType}
+                totalsByMediaType={currentYearData.totalsByMediaType}
               />
             )}
 
