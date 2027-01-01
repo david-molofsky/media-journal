@@ -12,11 +12,27 @@ async function saveGoalsData(data: GoalsData): Promise<void> {
   await db.appSettings.put({ key: 'yearly_goals', value: data });
 }
 
+/** Resolve a year's goals, carrying forward the most recent prior
+ * year's targets when no goals have been configured for that year. */
+export function getGoalsForYear(
+  data: GoalsData,
+  year: number,
+): Record<string, number> {
+  const yearKey = String(year);
+  if (data[yearKey]) return data[yearKey];
+  const priorYears = Object.keys(data)
+    .map(Number)
+    .filter((candidate) => Number.isInteger(candidate) && candidate < year)
+    .sort((a, b) => b - a);
+  return priorYears.length > 0 ? data[String(priorYears[0])] ?? {} : {};
+}
+
 /** Returns the target count for every media type in `year` that has
- * one set. Types without a goal are absent from the returned object. */
+ * one set. If the year has no saved targets, the latest prior year's
+ * targets are carried forward automatically. */
 export async function getGoals(year: number): Promise<Record<string, number>> {
   const data = await loadGoalsData();
-  return data[String(year)] ?? {};
+  return getGoalsForYear(data, year);
 }
 
 /** Sets (or clears, when `target` is `undefined`) a single goal. */
