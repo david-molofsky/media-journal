@@ -14,17 +14,14 @@ async function saveGoalsData(data: GoalsData): Promise<void> {
 
 /** Resolve a year's goals, carrying forward the most recent prior
  * year's targets when no goals have been configured for that year. */
-export function getGoalsForYear(
-  data: GoalsData,
-  year: number,
-): Record<string, number> {
+export function getGoalsForYear(data: GoalsData, year: number): Record<string, number> {
   const yearKey = String(year);
   if (data[yearKey]) return data[yearKey];
   const priorYears = Object.keys(data)
     .map(Number)
     .filter((candidate) => Number.isInteger(candidate) && candidate < year)
     .sort((a, b) => b - a);
-  return priorYears.length > 0 ? data[String(priorYears[0])] ?? {} : {};
+  return priorYears.length > 0 ? (data[String(priorYears[0])] ?? {}) : {};
 }
 
 /** Returns the target count for every media type in `year` that has

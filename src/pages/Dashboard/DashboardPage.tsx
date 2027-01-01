@@ -150,9 +150,7 @@ export default function DashboardPage() {
               })}
             </Box>
 
-            {goals && Object.keys(goals).length > 0 && (
-              <GoalStatusLegend />
-            )}
+            {goals && Object.keys(goals).length > 0 && <GoalStatusLegend />}
 
             {currentYearData && (
               <GoalsSection
